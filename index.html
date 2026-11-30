@@ -207,6 +207,10 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .mpi input{width:58px;margin:0;padding:7px 4px;text-align:center;font-size:14px;flex:none}
 .mpi .mpa{padding:7px 12px;font-size:14px;flex:none}
 .mpi .x{flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:20px!important;padding:6px 13px!important;font-size:13px;font-weight:600}
+.pk small{color:var(--ac);font-weight:600;font-size:11px}
 </style>
 </head>
 <body>
@@ -244,6 +248,7 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
     <button id="madd" style="width:100%;margin-top:6px">Dodaj</button></div>
   <div class="card"><b>Szukaj produktu</b>
     <div class="row" style="margin-top:6px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
+    <div class="chips" id="bch"></div>
     <div id="plist"></div>
     <div id="prod" hidden style="margin-top:8px">
       <b id="pname"></b>
@@ -430,8 +435,26 @@ function norm(p){
   if(Array.isArray(n)){var o={};n.forEach(function(it){if(it&&it.name){var v=it["100g"]!==undefined?it["100g"]:it.value;o[it.name+"_100g"]=v}});n=o}
   return {product_name:sx(p.product_name),brands:sx(p.brands),nutriments:n}
 }
-function search(q){
-  smsg("Szukam w produktach z Polski…");gv("plist").innerHTML="";
+
+var GEN=[["Pierś z kurczaka, surowa",110,23,0,1.2],["Pierś z kurczaka, pieczona",165,31,0,3.6],["Udo z kurczaka ze skórą",210,17,0,16],["Pierś z indyka",105,24,0,1],["Wołowina mielona",250,17,0,20],["Schab wieprzowy",140,21,0,6],["Szynka drobiowa",100,17,1,3],["Łosoś",208,20,0,13],["Dorsz",82,18,0,0.7],["Tuńczyk w wodzie",110,25,0,1],["Jajko kurze",140,12.5,0.6,10],["Ryż biały, suchy",350,7,78,0.6],["Ryż biały, gotowany",130,2.7,28,0.3],["Makaron, suchy",360,12.5,72,1.5],["Kasza gryczana, sucha",340,12,68,3],["Płatki owsiane",370,13,60,7],["Chleb pszenny",260,8,50,3],["Chleb żytni razowy",220,6,43,1.5],["Ziemniaki",77,2,17,0.1],["Batat",86,1.6,20,0.1],["Banan",89,1.1,23,0.3],["Jabłko",52,0.3,14,0.2],["Pomidor",18,0.9,3.9,0.2],["Ogórek",15,0.7,3.6,0.1],["Brokuł",34,2.8,7,0.4],["Marchew",41,0.9,10,0.2],["Cebula",40,1.1,9,0.1],["Awokado",160,2,9,15],["Mleko 2%",50,3.4,4.8,2],["Jogurt naturalny",61,3.5,4.7,3.2],["Twaróg półtłusty",133,18,3.5,4.5],["Skyr naturalny",63,11,4,0.2],["Ser żółty",350,25,0,28],["Mozzarella",250,18,2,19],["Masło",740,0.7,0.6,82],["Oliwa z oliwek",884,0,0,100],["Orzechy włoskie",654,15,14,65],["Migdały",579,21,22,50],["Masło orzechowe",600,25,15,50],["Miód",304,0.3,82,0],["Czekolada mleczna",535,7.5,59,30],["Płatki kukurydziane",375,7,84,1],["Tofu",76,8,2,4.8],["Soczewica, gotowana",116,9,20,0.4],["Ciecierzyca, gotowana",164,9,27,2.6],["Mąka pszenna",340,10,73,1],["Cukier",400,0,100,0]];
+var BRN=["Biedronka","Lidl","Danone","Zott","Mlekovita","Piątnica","Łaciate","Sokołów","Krakus","Bakalland","Wasa","Kinder","Coca-Cola","Oreo","Milka","Nutella","Müller","Pilos","Tymbark","Hochland"];
+var SQT=0;
+function locMatch(q){
+  var t=nz(q).split(/\s+/).filter(Boolean),out=[];if(!t.length)return out;
+  function ok(x){x=nz(x);return t.every(function(w){return x.indexOf(w)>-1})}
+  MP.forEach(function(p){if(p.u!="s"&&ok(p.n))out.push({name:p.n,brand:"Moje produkty",k:p.k,p:p.p,c:p.c,f:p.f,tag:"⭐"})});
+  GEN.forEach(function(g){if(ok(g[0]))out.push({name:g[0],brand:"orientacyjnie, na 100 g",k:g[1],p:g[2],c:g[3],f:g[4],tag:"•"})});
+  return out;
+}
+function plRenderList(list,label){
+  PRL=list;
+  gv("plist").innerHTML=list.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+(p.tag?'<small>'+p.tag+'</small> ':'')+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
+  document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";smsg("");show(PRL[+el.dataset.i])}});
+  if(label!==undefined)smsg(label);
+}
+function search(q,live){
+  var my=++SQT,loc=locMatch(q);
+  if(loc.length)plRenderList(loc,"Szukam też w bazie produktów…");else{gv("plist").innerHTML="";smsg("Szukam w produktach z Polski…")}
   var enc=encodeURIComponent,F="code,product_name,brands,nutriments";
   var steps=[
     ["Polska",function(){return tfetch("https://search.openfoodfacts.org/search?page_size=24&fields="+F+"&q="+enc(q+' countries_tags:"en:poland"')).then(function(d){return d.hits||[]})}],
@@ -441,19 +464,30 @@ function search(q){
   ];
   var i=0,errs=0;
   function next(){
-    if(i>=steps.length){smsg(errs==steps.length?"Brak połączenia z bazą produktów. Spróbuj za chwilę.":"Nic nie znaleziono. Spróbuj prostszej nazwy (np. „kurczak”) albo dodaj produkt w Moich produktach.");return}
+    if(my!==SQT)return;
+    if(i>=steps.length){
+      if(loc.length){smsg("");return}
+      smsg(errs==steps.length?"Brak połączenia z bazą produktów. Spróbuj za chwilę.":"Nic nie znaleziono. Spróbuj prostszej nazwy albo dodaj produkt w ⭐ Moich produktach.");return}
     var st=steps[i++];
     st[1]().then(function(list){
-      var seen={};
+      if(my!==SQT)return;
+      var seen={};loc.forEach(function(p){seen[(p.name+"|"+p.brand).toLowerCase()]=1});
       var r=list.map(norm).filter(function(p){return p.product_name}).map(off).filter(function(p){if(!(p.k||p.p||p.c||p.f))return false;var k=(p.name+"|"+p.brand).toLowerCase();if(seen[k])return false;seen[k]=1;return true});
       if(!r.length){next();return}
-      PRL=r;smsg("Wyniki: "+st[0]);
-      gv("plist").innerHTML=PRL.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
-      document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";smsg("");show(PRL[+el.dataset.i])}});
+      plRenderList(loc.concat(r),"Wyniki: "+st[0]);
     }).catch(function(){errs++;next()});
   }
   next();
 }
+var sqT=null;
+gv("sq").oninput=function(){
+  clearTimeout(sqT);var q=this.value.trim();
+  if(q.length<2||/^\d+$/.test(q)){SQT++;if(!q){gv("plist").innerHTML="";smsg("")}return}
+  sqT=setTimeout(function(){search(q,true)},350);
+};
+gv("sq").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(sqT);gv("sgo").onclick()}};
+gv("bch").innerHTML=BRN.map(function(b){return '<button data-b="'+esc(b)+'">'+esc(b)+'</button>'}).join("");
+gv("bch").querySelectorAll("button").forEach(function(b){b.onclick=function(){gv("sq").value=b.dataset.b;search(b.dataset.b)}});
 gv("sgo").onclick=function(){var q=gv("sq").value.trim();if(!q)return;if(/^\d{6,14}$/.test(q))lookup(q);else search(q)};
 gv("pg").oninput=pcalc;
 gv("padd").onclick=function(){
@@ -463,7 +497,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.34";
+var APPV="1.0.35";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
