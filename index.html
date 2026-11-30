@@ -216,6 +216,13 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 input.sw{appearance:none;-webkit-appearance:none;width:50px!important;height:30px;border-radius:30px;background:var(--bd);border:0;position:relative;margin:0!important;padding:0!important;flex:none;transition:background .2s;box-shadow:none!important}
 input.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translateX(20px)}
+.psopen{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left;color:var(--tx)!important;font-weight:400;padding:14px!important}
+.psopen .pi{font-size:22px}.psopen .pt{flex:1}.psopen b{display:block;font-size:16px}.psopen small{color:var(--mut);font-size:12px}
+#ps{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#ps.on{opacity:1;pointer-events:auto}
+#ps .psb{background:var(--card);width:100%;max-width:480px;height:88vh;height:88dvh;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#ps.on .psb{transform:none}
+#ps .psc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -261,17 +268,7 @@ input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translat
       <div class="row"><input id="mpc2" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mpf2" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
       <div class="row"><button id="mpsv" style="flex:1">Zapisz produkt</button><button id="mpcn" class="g" hidden>Anuluj</button></div></div>
   </details>
-  <div class="card"><div class="nav" style="margin:0"><b>Szukaj produktu</b><span class="mut" id="pcnt" style="font-size:12px"></span></div>
-    <div class="row" style="margin-top:6px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
-    <div id="plist"></div>
-    <div id="prod" hidden style="margin-top:8px">
-      <b id="pname"></b>
-      <div class="row" style="align-items:center"><span class="mut" style="white-space:nowrap">Ilość (g)</span><input id="pg" type="number" inputmode="decimal" value="100"></div>
-      <div id="pinfo" class="row" style="text-align:center"></div>
-      <button id="padd" style="width:100%;margin-top:8px">Dodaj do dnia</button>
-      <button id="psv" class="g" style="width:100%;margin-top:8px">⭐ Zapisz w moich produktach</button>
-    </div>
-  </div>
+  <button class="card psopen" id="psopen"><span class="pi">🔎</span><span class="pt"><b>Szukaj produktu</b><small id="pcnt"></small></span><span class="mut">›</span></button>
   <div class="card"><div class="nav" style="margin:0 0 4px"><b>Posiłki</b><button class="g" id="mrst" style="padding:6px 10px;font-size:14px">✕ Reset dnia</button></div><div id="mlist"></div></div>
   <details class="card"><summary>🎯 Cele dzienne</summary>
     <div class="it"><span>Kalorie (kcal)</span><input id="goal" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
@@ -292,6 +289,23 @@ input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translat
     <div id="plc" class="plc"></div></div>
 </div>
 <div id="sh"><div class="sb" id="shb"></div></div>
+<div id="ps"><div class="psb">
+  <div class="nav" style="margin:0 0 10px"><b style="font-size:18px">Szukaj produktu</b><button class="g" id="psx">Gotowe</button></div>
+  <div class="row"><input id="sq" placeholder="Nazwa produktu lub numer kodu" autocomplete="off"><button id="sgo" style="margin:4px 0;flex:none">Szukaj</button></div>
+  <div id="psmsg" class="mut" style="font-size:13px;min-height:18px;margin:2px 0 6px"></div>
+  <div class="psc" id="psc">
+    <div id="plist"></div>
+    <div id="prod" hidden>
+      <button class="g" id="pback" style="margin-bottom:10px">‹ Wyniki</button>
+      <b id="pname" style="display:block;font-size:17px"></b>
+      <div class="row" style="align-items:center;margin-top:8px"><span class="mut" style="white-space:nowrap">Ilość (g)</span><input id="pg" type="number" inputmode="decimal" value="100"></div>
+      <div id="pinfo" class="row" style="text-align:center"></div>
+      <button id="padd" style="width:100%;margin-top:8px">Dodaj do dnia</button>
+      <button id="psv" class="g" style="width:100%;margin-top:8px">⭐ Zapisz w moich produktach</button>
+    </div>
+  </div>
+</div></div>
+
 <div id="v-set" hidden>
   <div class="card"><div class="nav" style="margin:0"><span>Motyw</span><div class="seg"><button id="th-a">Auto</button><button id="th-l">Jasny</button><button id="th-d">Ciemny</button></div></div></div>
   <div class="card"><b>Kolory</b><div class="pal" id="pal"></div></div>
@@ -399,7 +413,13 @@ gv("psv").onclick=function(){
 mpRender();
 gv("mprev").onclick=function(){mgo(-1)};gv("mnext").onclick=function(){mgo(1)};
 var SC=null,PR=null,PRL=[];
-function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t}
+function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t;gv("psmsg").textContent=t}
+function psOpen(){gv("ps").classList.add("on")}
+function psClose(){gv("ps").classList.remove("on");gv("sq").blur()}
+gv("psopen").onclick=function(){psOpen();setTimeout(function(){gv("sq").focus()},260)};
+gv("psx").onclick=psClose;
+gv("ps").onclick=function(e){if(e.target===this)psClose()};
+gv("pback").onclick=function(){gv("prod").hidden=true;gv("plist").hidden=false;PR=null};
 window.onerror=function(m){smsg("Błąd: "+m)};
 function r1(x){return String(Math.round(x*10)/10)}
 function ovOpen(){gv("ov").classList.remove("ok");gv("ov").classList.add("on");document.body.style.overflow="hidden"}
@@ -425,7 +445,7 @@ gv("scan").onclick=function(){
 gv("ovx").onclick=stopScan;
 function off(p){var n=p.nutriments||{};function v(k){return parseFloat(n[k])||0}var kc=v("energy-kcal_100g");if(!kc&&n["energy_100g"])kc=parseFloat(n["energy_100g"])/4.184;return {name:p.product_name||"Produkt bez nazwy",brand:p.brands||"",k:kc,p:v("proteins_100g"),c:v("carbohydrates_100g"),f:v("fat_100g")}}
 function pcalc(){if(!PR)return;var g=parseFloat(gv("pg").value)||0,m=g/100;function box(v,l){return '<div class="nb"><b>'+v+'</b><span>'+l+'</span></div>'}gv("pinfo").innerHTML=box(Math.round(PR.k*m),"kcal")+box(r1(PR.p*m),"Białko")+box(r1(PR.c*m),"Węgle")+box(r1(PR.f*m),"Tłuszcz")}
-function show(p){PR=p;gv("prod").hidden=false;gv("pname").textContent=p.name+(p.brand?" · "+p.brand:"");gv("pg").value=100;pcalc();setTimeout(function(){gv("prod").scrollIntoView({behavior:"smooth",block:"center"})},80)}
+function show(p){PR=p;psOpen();gv("plist").hidden=true;gv("prod").hidden=false;gv("psc").scrollTop=0;gv("pname").textContent=p.name+(p.brand?" · "+p.brand:"");gv("pg").value=100;pcalc()}
 function lookup(code){
   code=String(code).replace(/\D/g,"");if(!code){smsg("Wpisz same cyfry kodu.");return}
   smsg("Szukam produktu…");gv("plist").innerHTML="";
@@ -455,11 +475,12 @@ function locMatch(q){
 function plRenderList(list,label){
   PRL=list;
   gv("plist").innerHTML=list.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+(LBL&&p.tag?'<small>'+p.tag+'</small> ':'')+(LBL||!p.tag?esc(p.brand):"")+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
-  document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";smsg("");show(PRL[+el.dataset.i])}});
+  document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){smsg("");show(PRL[+el.dataset.i])}});
   if(label!==undefined)smsg(label);
 }
 function search(q,live){
   var my=++SQT,loc=locMatch(q);
+  gv("prod").hidden=true;gv("plist").hidden=false;
   if(loc.length)plRenderList(loc,"Szukam też w bazie produktów…");else{gv("plist").innerHTML="";smsg("Szukam w produktach z Polski…")}
   var enc=encodeURIComponent,F="code,product_name,brands,nutriments";
   var steps=[
@@ -498,10 +519,10 @@ gv("padd").onclick=function(){
   if(!PR)return;var g=parseFloat(gv("pg").value)||0;if(g<=0)return;var m=g/100;
   var en={t:"meal",s:PR.name+" ("+r1(g)+" g)",n:String(Math.round(PR.k*m)),p:r1(PR.p*m),c:r1(PR.c*m),f:r1(PR.f*m)};
   (S[sel]=S[sel]||[]).push(en);save();cal();day();mac();
-  gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
+  gv("prod").hidden=true;gv("plist").hidden=false;gv("plist").innerHTML="";PR=null;gv("sq").value="";psClose();smsg("Dodano ✓");setTimeout(function(){smsg("")},2500);
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.38";
+var APPV="1.0.39";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
@@ -664,7 +685,7 @@ function dragView(dx,dy){
   var i=TO.indexOf(CUR)+(dx<0?1:-1),k=(i<0||i>=TO.length)?0.15:0.45,v=gv("v-"+CUR);
   v.style.transition="none";v.style.transform="translateX("+(dx*k)+"px)";v.style.opacity=String(Math.max(.35,1-Math.abs(dx)/500));
 }
-document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;st=Date.now();ss=!(e.target&&e.target.closest&&e.target.closest("input,select,textarea"))},{passive:true});
+document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;st=Date.now();ss=!(e.target&&e.target.closest&&e.target.closest("input,select,textarea,#ps,#sh,#ov"))},{passive:true});
 document.addEventListener("touchmove",function(e){var t=e.touches[0];lx=t.clientX;ly=t.clientY;dragView(lx-sx,ly-sy)},{passive:true});
 function endSwipe(x,y){
   var dx=x-sx,dy=y-sy,v=gv("v-"+CUR);
