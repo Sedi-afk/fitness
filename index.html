@@ -181,6 +181,13 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .plc .pd{color:#dc2626!important;font-size:13px;margin:4px 0 10px}
 .plc .pe input{width:72px;margin:0;padding:6px 8px;text-align:center;font-size:14px;flex:none}
 .plc .pe span{min-width:0}
+.wk{margin-top:8px}
+.wkr{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}
+.wkr:first-child{border-top:0}
+.wkd{width:38px;height:30px;border-radius:9px;background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.wkr.td .wkd{background:var(--ac);color:#fff}
+.wkr input{margin:0;border:0;background:transparent;padding:6px 4px;font-size:15px;box-shadow:none!important}
+.wkr input::placeholder{color:var(--bd)}
 </style>
 </head>
 <body>
@@ -235,6 +242,7 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
   </details>
 </div>
 <div id="v-prof" hidden>
+  <div class="card"><b>Mój tydzień</b><div id="wk" class="wk"></div><datalist id="wkl"></datalist></div>
   <div class="card"><b>Waga</b>
     <div class="row" style="align-items:center;margin-top:6px"><input id="kg" type="number" inputmode="decimal" placeholder="np. 78.5"><span class="mut">kg</span></div></div>
   <div class="card"><div class="nav" style="margin:0 0 12px"><b>Treningi</b>
@@ -422,6 +430,13 @@ function shPick(i,g){
   }
   gv("shq").oninput=list;list();
 }
+var WK=["","","","","","",""];try{var w0=JSON.parse(localStorage.getItem("fit_wk")||"null");if(w0&&w0.length==7)WK=w0}catch(e){}
+function wkRender(){
+  var td=(new Date().getDay()+6)%7,N=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
+  gv("wk").innerHTML=N.map(function(d,i){return '<div class="wkr'+(i==td?' td':'')+'"><div class="wkd">'+d+'</div><input list="wkl" data-i="'+i+'" value="'+esc(WK[i])+'" placeholder="Odpoczynek" maxlength="40" autocomplete="off"></div>'}).join("");
+  gv("wkl").innerHTML=PL.map(function(p){return '<option value="'+esc(p.n)+'">'}).join("");
+  gv("wk").querySelectorAll("input").forEach(function(inp){inp.onchange=function(){WK[+inp.dataset.i]=inp.value.trim();try{localStorage.setItem("fit_wk",JSON.stringify(WK))}catch(e){}}});
+}
 function plRender(){
   var c=gv("plc");if(!c)return;
   var op=[];c.querySelectorAll("details").forEach(function(d,k){if(d.open)op.push(k)});
@@ -507,6 +522,7 @@ var PM="all";
 try{var w0=localStorage.getItem("fit_w");if(w0)gv("kg").value=w0}catch(e){}
 gv("kg").onchange=function(){try{localStorage.setItem("fit_w",this.value)}catch(e){}};
 function prof(){
+  wkRender();
   var now=iso(new Date()).slice(0,7),g=0,r=0;
   Object.keys(S).forEach(function(k){if(PM=="m"&&k.slice(0,7)!=now)return;(S[k]||[]).forEach(function(e){if(e.t=="gym")g++;else if(e.t=="run")r++})});
   gv("pa").classList.toggle("on",PM=="all");gv("pm").classList.toggle("on",PM=="m");
@@ -514,7 +530,7 @@ function prof(){
 }
 gv("pa").onclick=function(){PM="all";prof()};
 gv("pladd").onclick=function(){var v=gv("pln").value.trim();if(!v)return;PL.push({n:v,e:[]});plSave();gv("pln").value="";plRender()};
-plRender();
+plRender();wkRender();
 gv("pm").onclick=function(){PM="m";prof()};
 function tab(n){CUR=n;["train","ex","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac();if(n=="prof")prof();if(n=="ex")exRender()}
 ["train","ex","macro","prof","set"].forEach(function(k){document.getElementById("t-"+k).onclick=function(){tab(k)}});
