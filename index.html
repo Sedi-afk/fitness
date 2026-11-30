@@ -199,6 +199,14 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .lg{display:flex;justify-content:center;gap:8px;margin-top:12px}
 .lg span{display:flex;align-items:center;gap:6px;background:var(--bg);color:var(--mut);font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px}
 .lg i{width:8px;height:8px;border-radius:50%;display:block}
+.mpf{border-top:1px solid var(--bd);margin-top:10px;padding-top:12px}
+.mpi{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
+.mpi:first-child{border-top:0}
+.mpi .t{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.mpi .t small{display:block;color:var(--mut);font-size:12px}
+.mpi input{width:58px;margin:0;padding:7px 4px;text-align:center;font-size:14px;flex:none}
+.mpi .mpa{padding:7px 12px;font-size:14px;flex:none}
+.mpi .x{flex:none}
 </style>
 </head>
 <body>
@@ -242,8 +250,19 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
       <div class="row" style="align-items:center"><span class="mut" style="white-space:nowrap">Ilość (g)</span><input id="pg" type="number" inputmode="decimal" value="100"></div>
       <div id="pinfo" class="row" style="text-align:center"></div>
       <button id="padd" style="width:100%;margin-top:8px">Dodaj do dnia</button>
+      <button id="psv" class="g" style="width:100%;margin-top:8px">⭐ Zapisz w moich produktach</button>
     </div>
   </div>
+  <details class="card" id="mpc"><summary>⭐ Moje produkty</summary>
+    <div class="mut" style="font-size:13px;margin:6px 0">Własne produkty i posiłki, których nie ma w bazie kodów. Zapisz raz, dodawaj jednym kliknięciem.</div>
+    <div id="mpl"></div>
+    <div class="mpf"><b id="mpft">Nowy produkt</b>
+      <input id="mpn" placeholder="Nazwa (np. domowy omlet)">
+      <select id="mpu"><option value="g">Wartości na 100 g</option><option value="s">Wartości na 1 porcję</option></select>
+      <div class="row"><input id="mpk" type="number" inputmode="decimal" placeholder="kcal"><input id="mpp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
+      <div class="row"><input id="mpc2" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mpf2" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
+      <div class="row"><button id="mpsv" style="flex:1">Zapisz produkt</button><button id="mpcn" class="g" hidden>Anuluj</button></div></div>
+  </details>
   <div class="card"><div class="nav" style="margin:0 0 4px"><b>Posiłki</b><button class="g" id="mrst" style="padding:6px 10px;font-size:14px">✕ Reset dnia</button></div><div id="mlist"></div></div>
   <details class="card"><summary>🎯 Cele dzienne</summary>
     <div class="it"><span>Kalorie (kcal)</span><input id="goal" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
@@ -339,8 +358,36 @@ gv("madd").onclick=function(){
 };
 function mgo(d){var x=new Date(sel+"T12:00:00");x.setDate(x.getDate()+d);sel=iso(x);cur=new Date(x);ed=-1;gv("add").textContent="Dodaj";mreset();cal();day();mac()}
 gv("mtog").onclick=function(){if(gv("mform").hidden){gv("mform").hidden=false;gv("mn").focus()}else mreset()};
+
+var MP=[];try{MP=JSON.parse(localStorage.getItem("fit_mp")||"[]")}catch(e){}
+var mpe=-1;
+function mpSave(){try{localStorage.setItem("fit_mp",JSON.stringify(MP))}catch(e){}}
+function mpReset(){mpe=-1;["mpn","mpk","mpp","mpc2","mpf2"].forEach(function(i){gv(i).value=""});gv("mpu").value="g";gv("mpft").textContent="Nowy produkt";gv("mpsv").textContent="Zapisz produkt";gv("mpcn").hidden=true}
+function mpRender(){
+  gv("mpl").innerHTML=MP.length?MP.map(function(p,i){var g=p.u!="s";return '<div class="mpi"><div class="t">'+esc(p.n)+'<small>'+Math.round(p.k)+' kcal · B '+r1(p.p)+' · W '+r1(p.c)+' · T '+r1(p.f)+(g?' / 100 g':' / porcja')+'</small></div><input type="number" inputmode="decimal" class="mpq" data-i="'+i+'" value="'+(g?100:1)+'" aria-label="'+(g?'gramy':'porcje')+'"><span class="mut" style="font-size:12px;flex:none">'+(g?'g':'szt')+'</span><button class="mpa" data-i="'+i+'">＋</button><button class="x mpe" data-i="'+i+'">✎</button><button class="x mpd" data-i="'+i+'">✕</button></div>'}).join(""):'<div class="mut" style="padding:6px 0 10px;font-size:14px">Brak produktów — dodaj pierwszy poniżej.</div>';
+  gv("mpl").querySelectorAll(".mpa").forEach(function(b){b.onclick=function(){
+    var p=MP[+b.dataset.i],q=parseFloat(gv("mpl").querySelector('.mpq[data-i="'+b.dataset.i+'"]').value)||0;if(!q)return;
+    var m=p.u=="s"?q:q/100;
+    (S[sel]=S[sel]||[]).push({t:"meal",s:p.n+(p.u=="s"?(q==1?"":" ×"+q):" ("+q+" g)"),n:String(Math.round(p.k*m)),p:String(r1(p.p*m)),c:String(r1(p.c*m)),f:String(r1(p.f*m))});
+    save();cal();day();mac();b.textContent="✓";setTimeout(function(){b.textContent="＋"},900)}});
+  gv("mpl").querySelectorAll(".mpe").forEach(function(b){b.onclick=function(){var p=MP[+b.dataset.i];mpe=+b.dataset.i;gv("mpn").value=p.n;gv("mpu").value=p.u=="s"?"s":"g";gv("mpk").value=p.k;gv("mpp").value=p.p;gv("mpc2").value=p.c;gv("mpf2").value=p.f;gv("mpft").textContent="Edytuj produkt";gv("mpsv").textContent="Zapisz zmiany";gv("mpcn").hidden=false;gv("mpn").focus()}});
+  gv("mpl").querySelectorAll(".mpd").forEach(function(b){b.onclick=function(){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Usunąć?";setTimeout(function(){b.dataset.c="";b.textContent="✕"},2500);return}MP.splice(+b.dataset.i,1);mpSave();mpReset();mpRender()}});
+}
+gv("mpsv").onclick=function(){
+  var n=gv("mpn").value.trim();if(!n)return;
+  var o={n:n,u:gv("mpu").value,k:parseFloat(gv("mpk").value)||0,p:parseFloat(gv("mpp").value)||0,c:parseFloat(gv("mpc2").value)||0,f:parseFloat(gv("mpf2").value)||0};
+  if(mpe>-1&&MP[mpe])MP[mpe]=o;else MP.push(o);
+  mpSave();mpReset();mpRender();
+};
+gv("mpcn").onclick=mpReset;
+gv("psv").onclick=function(){
+  if(!PR)return;var b=this;
+  MP.push({n:PR.name+(PR.brand?" · "+PR.brand:""),u:"g",k:Math.round(PR.k),p:r1(PR.p),c:r1(PR.c),f:r1(PR.f)});
+  mpSave();mpRender();b.textContent="✓ Zapisano w moich produktach";setTimeout(function(){b.textContent="⭐ Zapisz w moich produktach"},1500);
+};
+mpRender();
 gv("mprev").onclick=function(){mgo(-1)};gv("mnext").onclick=function(){mgo(1)};
-var SC=null,PR=null,PL=[];
+var SC=null,PR=null,PRL=[];
 function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t}
 window.onerror=function(m){smsg("Błąd: "+m)};
 function r1(x){return String(Math.round(x*10)/10)}
@@ -379,11 +426,11 @@ function lookup(code){
 function search(q){
   smsg("Szukam…");
   fetch("https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments&search_terms="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){
-    PL=(d.products||[]).filter(function(p){return p.product_name}).map(off);
-    if(!PL.length){smsg("Nic nie znaleziono.");gv("plist").innerHTML="";return}
+    PRL=(d.products||[]).filter(function(p){return p.product_name}).map(off);
+    if(!PRL.length){smsg("Nic nie znaleziono.");gv("plist").innerHTML="";return}
     smsg("");
-    gv("plist").innerHTML=PL.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
-    document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";show(PL[+el.dataset.i])}});
+    gv("plist").innerHTML=PRL.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
+    document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";show(PRL[+el.dataset.i])}});
   }).catch(function(){smsg("Brak połączenia z bazą produktów.")});
 }
 gv("sgo").onclick=function(){var q=gv("sq").value.trim();if(!q)return;if(/^\d{6,14}$/.test(q))lookup(q);else search(q)};
@@ -395,7 +442,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.32";
+var APPV="1.0.33";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
