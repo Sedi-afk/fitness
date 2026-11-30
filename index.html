@@ -223,15 +223,35 @@ input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translat
 #ps .psb{background:var(--card);width:100%;max-width:480px;height:88vh;height:88dvh;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #ps.on .psb{transform:none}
 #ps .psc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:12px 0 4px}
+.ym b{display:block;font-size:12px;margin-bottom:4px;text-transform:capitalize}
+.yd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.yd i{aspect-ratio:1;border-radius:3px;display:block;background:var(--bd)}
+.yd i.f{background:transparent;box-shadow:inset 0 0 0 1px var(--bd);opacity:.7}
+.yd i.g{background:var(--gym)}.yd i.r{background:var(--run)}
+.yd i.g.r{background:linear-gradient(135deg,var(--gym) 50%,var(--run) 50%)}
+.yd i.t{outline:2px solid var(--ac);outline-offset:1px}
+.ys{display:flex;gap:8px;margin:4px 0 2px}
+.ys div{flex:1;background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}
+.ys b{display:block;font-size:20px}.ys span{font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
 <h1 id="ttl">Treningi</h1>
 <div id="v-train">
 <div class="card">
+  <div class="seg" id="vseg" style="margin-bottom:12px"><button id="vm" class="on" style="flex:1">Miesiąc</button><button id="vy" style="flex:1">Cały rok</button></div>
+  <div id="vmon">
   <div class="nav"><button class="g" id="prev">‹</button><b id="mon"></b><button class="g" id="next">›</button></div>
   <div class="grid" id="cal"></div>
   <div class="lg"><span><i style="background:var(--gym)"></i>Siłownia</span><span><i style="background:var(--run)"></i>Bieganie</span></div>
+  </div>
+  <div id="vyr" hidden>
+    <div class="nav"><button class="g" id="yprev">‹</button><b id="ytitle"></b><button class="g" id="ynext">›</button></div>
+    <div id="ystat"></div>
+    <div class="ygrid" id="ygrid"></div>
+    <div class="lg"><span><i style="background:var(--gym)"></i>Siłownia</span><span><i style="background:var(--run)"></i>Bieganie</span><span><i style="background:var(--bd)"></i>Bez treningu</span></div>
+  </div>
 
 </div>
 <div class="card">
@@ -522,7 +542,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;gv("plist").hidden=false;gv("plist").innerHTML="";PR=null;gv("sq").value="";psClose();smsg("Dodano ✓");setTimeout(function(){smsg("")},2500);
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.39";
+var APPV="1.0.40";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
@@ -735,6 +755,37 @@ var unit={gym:"min",run:"km",meal:"kcal"};
 var ph={gym:"Czas w minutach (np. 120)",run:"Dystans w km (np. 5)",meal:"Kalorie (kcal)"};
 document.getElementById("type").onchange=function(){document.getElementById("num").placeholder=ph[this.value]};
 function fmt(e){var v=parseFloat(String(e.n).replace(",","."));if(e.t!=="gym"||isNaN(v))return e.n+" "+unit[e.t];if(v<60)return Math.round(v)+" min";var h=Math.floor(v/60),r=Math.round(v%60);if(r===60){h++;r=0}return h+" h"+(r?" "+r+" min":"")}
+
+var YR=new Date().getFullYear();
+function yearRender(){
+  gv("ytitle").textContent=YR;
+  var td=iso(new Date()),h="",tr=0,gy=0,rn=0,miss=0,MS=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+  for(var m=0;m<12;m++){
+    var first=(new Date(YR,m,1).getDay()+6)%7,days=new Date(YR,m+1,0).getDate(),c="";
+    for(var i=0;i<first;i++)c+='<i style="visibility:hidden"></i>';
+    for(var d=1;d<=days;d++){
+      var k=YR+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),it=S[k]||[];
+      var g=it.some(function(e){return e.t=="gym"}),r=it.some(function(e){return e.t=="run"}),cl="";
+      if(g||r){tr++;if(g)gy++;if(r)rn++;cl=(g?"g ":"")+(r?"r":"")}
+      else if(k>td)cl="f";else miss++;
+      if(k==td)cl+=" t";
+      c+='<i class="'+cl+'" data-k="'+k+'"></i>';
+    }
+    h+='<div class="ym"><b>'+MS[m]+'</b><div class="yd">'+c+'</div></div>';
+  }
+  gv("ygrid").innerHTML=h;
+  gv("ystat").innerHTML='<div class="ys"><div><b>'+tr+'</b><span>dni z treningiem</span></div><div><b>'+gy+'</b><span>siłownia</span></div><div><b>'+rn+'</b><span>bieganie</span></div><div><b>'+miss+'</b><span>bez treningu</span></div></div>';
+  gv("ygrid").querySelectorAll("i[data-k]").forEach(function(el){el.onclick=function(){sel=el.dataset.k;cur=new Date(sel+"T12:00:00");ed=-1;gv("add").textContent="Dodaj";setView("m");cal();day()}});
+}
+function setView(v){
+  gv("vm").classList.toggle("on",v=="m");gv("vy").classList.toggle("on",v=="y");
+  gv("vmon").hidden=v!="m";gv("vyr").hidden=v!="y";
+  if(v=="y")yearRender();
+}
+gv("vm").onclick=function(){setView("m")};
+gv("vy").onclick=function(){YR=cur.getFullYear();setView("y")};
+gv("yprev").onclick=function(){YR--;yearRender()};
+gv("ynext").onclick=function(){YR++;yearRender()};
 function cal(){
   var y=cur.getFullYear(),m=cur.getMonth();
   document.getElementById("mon").textContent=MN[m]+" "+y;
@@ -748,6 +799,7 @@ function cal(){
     h+='<div class="d'+(it.some(function(e){return e.t=="gym"})?" hg":"")+(it.some(function(e){return e.t=="run"})?" hr":"")+(k==sel?" sel":"")+(k==iso(new Date())?" today":"")+'" data-k="'+k+'">'+d+"<br>"+(dots||"&nbsp;")+bar(it)+"</div>";
   }
   document.getElementById("cal").innerHTML=h;
+  if(!gv("vyr").hidden)yearRender();
   document.querySelectorAll(".d").forEach(function(el){el.onclick=function(){sel=el.dataset.k;ed=-1;document.getElementById("add").textContent="Dodaj";cal();day()}});
 }
 function day(){
