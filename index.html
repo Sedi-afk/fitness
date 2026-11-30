@@ -392,26 +392,38 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.30";
-var PLT=[["Niebieski","#2563eb","#7c3aed","#16a34a"],["Pomarańcz","#f97316","#dc2626","#0d9488"],["Zieleń","#16a34a","#0f766e","#eab308"],["Róż","#db2777","#7c3aed","#0ea5e9"],["Turkus","#0d9488","#2563eb","#f59e0b"],["Karmin","#e11d48","#f97316","#64748b"]];
+var APPV="1.0.31";
+var PLT=[
+["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
+["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
+["Las","#16a34a","#0f766e","#ca8a04",["#f1f7f2","#ffffff","#14231a","#5d7565","#d8e6dc"],["#0d1511","#14201a","#e6f2ea","#8fa89a","#223329"]],
+["Róż","#db2777","#7c3aed","#0ea5e9",["#fdf2f8","#ffffff","#2a1020","#86607a","#f6d6e8"],["#170d13","#22121b","#f8e8f1","#b394a6","#3a2230"]],
+["Ocean","#0d9488","#2563eb","#f59e0b",["#effafa","#ffffff","#0f2327","#577379","#d3eaec"],["#0a1517","#112023","#e4f4f5","#8aa9ad","#1d3338"]],
+["Grafit","#e11d48","#f97316","#64748b",["#f4f4f5","#ffffff","#18181b","#71717a","#e4e4e7"],["#09090b","#18181b","#fafafa","#a1a1aa","#27272a"]]];
 var PI=0;try{PI=+localStorage.getItem("fit_pal")||0}catch(e){}if(!PLT[PI])PI=0;
+function isDark(){return TH=="dark"||(TH=="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)}
 function applyPal(){
-  var p=PLT[PI],r=document.documentElement.style,h=p[1],rgb=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)}).join(",");
-  r.setProperty("--ac",p[1]);r.setProperty("--gym",p[2]);r.setProperty("--run",p[3]);
+  var p=PLT[PI],r=document.documentElement.style,dk=isDark(),h=p[1];
   function rg(c,a){return "rgba("+[1,3,5].map(function(i){return parseInt(c.substr(i,2),16)}).join(",")+","+a+")"}
+  var set=dk?p[5]:p[4],nm=["--bg","--card","--tx","--mut","--bd"];
+  nm.forEach(function(k,i){if(set)r.setProperty(k,set[i]);else r.removeProperty(k)});
+  r.setProperty("--ac",p[1]);r.setProperty("--gym",p[2]);r.setProperty("--run",p[3]);
   r.setProperty("--gg",rg(p[2],.6));r.setProperty("--gs",rg(p[2],.12));r.setProperty("--rg",rg(p[3],.6));r.setProperty("--rs",rg(p[3],.12));
-  r.setProperty("--acs","rgba("+rgb+",.12)");r.setProperty("--acm","rgba("+rgb+",.22)");
-  gv("pal").innerHTML=PLT.map(function(x,i){return '<button data-i="'+i+'" class="'+(i==PI?"on":"")+'"><i style="background:conic-gradient('+x[1]+' 0 120deg,'+x[2]+' 120deg 240deg,'+x[3]+' 240deg 360deg)"></i>'+x[0]+'</button>'}).join("");
+  r.setProperty("--acs",rg(h,.12));r.setProperty("--acm",rg(h,.22));
+  var bgc=set?set[0]:(dk?"#0f1115":"#f6f7f9");
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",bgc);
+  gv("pal").innerHTML=PLT.map(function(x,i){var sb=(dk?x[5]:x[4]);sb=sb?sb[1]:(dk?"#1a1d23":"#ffffff");return '<button data-i="'+i+'" class="'+(i==PI?"on":"")+'"><i style="background:radial-gradient(circle,'+sb+' 0 36%,transparent 38%),conic-gradient('+x[1]+' 0 120deg,'+x[2]+' 120deg 240deg,'+x[3]+' 240deg 360deg)"></i>'+x[0]+'</button>'}).join("");
   gv("pal").querySelectorAll("button").forEach(function(b){b.onclick=function(){PI=+b.dataset.i;try{localStorage.setItem("fit_pal",PI)}catch(e){}applyPal();if(typeof cal==="function")cal()}});
 }
+try{matchMedia("(prefers-color-scheme:dark)").addListener(function(){applyPal()})}catch(e){}
 function applyTh(){
   var r=document.documentElement;if(TH=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",TH);
   ["a","l","d"].forEach(function(k){gv("th-"+k).classList.toggle("on",({a:"auto",l:"light",d:"dark"})[k]==TH)});
   var dark=TH=="dark"||(TH=="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0f1115":"#f6f7f9")
+  applyPal()
 }
 [["a","auto"],["l","light"],["d","dark"]].forEach(function(x){gv("th-"+x[0]).onclick=function(){TH=x[1];try{localStorage.setItem("fit_th",TH)}catch(e){}applyTh()}});
-applyTh();applyPal();
+applyTh();
 var PL=[];try{PL=JSON.parse(localStorage.getItem("fit_pl")||"[]")}catch(e){}
 function plSave(){try{localStorage.setItem("fit_pl",JSON.stringify(PL))}catch(e){}}
 function inPl(n){return PL.some(function(p){return p.e.indexOf(n)>-1})}
