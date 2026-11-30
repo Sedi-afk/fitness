@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Dziennik">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f1115">
+<script>try{var t0=localStorage.getItem("fit_th");if(t0&&t0!="auto")document.documentElement.setAttribute("data-theme",t0)}catch(e){}</script>
 <title>Dziennik treningów</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mut:#6b7280;--ac:#2563eb;--gym:#7c3aed;--run:#16a34a;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -81,7 +82,8 @@ details[open]>summary{margin-bottom:6px}
 /* --- wygląd v2 --- */
 h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:6px 2px 16px}
 .card{border-radius:18px;padding:14px;margin-bottom:14px;border-color:transparent;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
-@media (prefers-color-scheme:dark){.card{border-color:var(--bd);box-shadow:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{border-color:var(--bd);box-shadow:none}}
+:root[data-theme="dark"] .card{border-color:var(--bd);box-shadow:none}
 button{border-radius:12px;font-weight:600;transition:transform .12s ease,opacity .12s ease,background .2s}
 button:active{transform:scale(.97);opacity:.9}
 input,select{border-radius:12px;padding:12px;transition:border-color .15s,box-shadow .15s}
@@ -153,6 +155,7 @@ input[type=number]::placeholder{font-weight:400;font-size:15px}
     <div id="tstat"></div></div>
 </div>
 <div id="v-set" hidden>
+  <div class="card"><div class="nav" style="margin:0"><span>Motyw</span><div class="seg"><button id="th-a">Auto</button><button id="th-l">Jasny</button><button id="th-d">Ciemny</button></div></div></div>
   <div class="card">
 
     <div class="it"><span>Cele</span><span class="mut">›</span></div>
@@ -269,6 +272,15 @@ gv("padd").onclick=function(){
   (S[sel]=S[sel]||[]).push(en);save();cal();day();mac();
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
+var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
+function applyTh(){
+  var r=document.documentElement;if(TH=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",TH);
+  ["a","l","d"].forEach(function(k){gv("th-"+k).classList.toggle("on",({a:"auto",l:"light",d:"dark"})[k]==TH)});
+  var dark=TH=="dark"||(TH=="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0f1115":"#f6f7f9")
+}
+[["a","auto"],["l","light"],["d","dark"]].forEach(function(x){gv("th-"+x[0]).onclick=function(){TH=x[1];try{localStorage.setItem("fit_th",TH)}catch(e){}applyTh()}});
+applyTh();
 var PM="all";
 try{var w0=localStorage.getItem("fit_w");if(w0)gv("kg").value=w0}catch(e){}
 gv("kg").onchange=function(){try{localStorage.setItem("fit_w",this.value)}catch(e){}};
