@@ -156,8 +156,12 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .eqt{white-space:nowrap}
 .lnk{padding:11px 6px!important}
 /* --- moje treningi --- */
-.plus{width:32px;height:32px;padding:0!important;border-radius:50%!important;background:rgba(37,99,235,.12)!important;color:var(--ac)!important;font-size:20px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center}
-.plus.in{background:var(--ac)!important;color:#fff!important}
+.plus{width:36px;height:36px;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--ac)!important;border:2px solid var(--ac)!important;font-size:22px;font-weight:500;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;margin-left:2px;transition:transform .12s,background .15s}.plus:active{transform:scale(.88)}
+.plus.in{background:var(--ac)!important;color:#fff!important;font-size:17px}
+.pick{max-height:46vh;overflow:auto;margin-top:10px}
+.pick .pli{padding:10px 12px;margin-bottom:6px}
+.pick .pli small{color:var(--mut);margin-left:auto;font-size:11px}
+.padd{display:block;width:100%;margin:8px 0 4px;background:rgba(37,99,235,.12)!important;color:var(--ac)!important;font-weight:600}
 #sh{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #sh.on{opacity:1;pointer-events:auto}
 #sh .sb{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -384,10 +388,30 @@ function shOpen(n){
   document.querySelectorAll("#shb .pli").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.i],k=p.e.indexOf(n);if(k>-1)p.e.splice(k,1);else p.e.push(n);plSave();shOpen(n);plRender()}});
   gv("sha").onclick=function(){var v=gv("shn").value.trim();if(!v)return;PL.push({n:v,e:[n]});plSave();shOpen(n);plRender()};
 }
+function shPick(i){
+  var p=PL[i];if(!p)return;
+  gv("shb").innerHTML='<div class="nav" style="margin:0 0 4px"><b>'+esc(p.n)+'</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="font-size:13px;margin-bottom:8px">Wybierz ćwiczenia do tego treningu</div><input id="shq" placeholder="🔎 Szukaj ćwiczenia" style="margin:0"><div class="pick" id="shl"></div>';
+  gv("sh").classList.add("on");
+  gv("shx").onclick=function(){shClose();plRender();exRender()};
+  function list(){
+    var q=nz(gv("shq").value.trim()),h="";
+    EX.forEach(function(e){
+      if(q&&nz(e[1]+" "+e[2]+" "+e[0]).indexOf(q)<0)return;
+      var on=p.e.indexOf(e[1])>-1;
+      h+='<button class="pli'+(on?' on':'')+'" data-n="'+esc(e[1])+'"><span class="ck">'+(on?'✓':'')+'</span><span>'+esc(e[1])+'</span><small>'+esc(e[0])+'</small></button>';
+    });
+    gv("shl").innerHTML=h||'<div class="mut" style="padding:10px">Nic nie znaleziono.</div>';
+    gv("shl").querySelectorAll(".pli").forEach(function(b){b.onclick=function(){
+      var n=b.dataset.n,k=p.e.indexOf(n);if(k>-1)p.e.splice(k,1);else p.e.push(n);plSave();
+      var on=k<0;b.classList.toggle("on",on);b.firstChild.textContent=on?"✓":"";}});
+  }
+  gv("shq").oninput=list;list();
+}
 function plRender(){
   var c=gv("plc");if(!c)return;
-  c.innerHTML=PL.length?PL.map(function(p,i){return '<details><summary><span>'+esc(p.n)+'</span><span class="c">'+p.e.length+' ćw.</span></summary>'+(p.e.length?p.e.map(function(n,j){return '<div class="pe"><span>'+esc(n)+'</span><button data-i="'+i+'" data-j="'+j+'" class="prm" aria-label="Usuń">✕</button></div>'}).join(""):'<div class="mut pe" style="font-size:13px">Pusto — dodaj ćwiczenia plusikiem w zakładce 📖 Ćwiczenia.</div>')+'<button class="pd" data-i="'+i+'">Usuń trening</button></details>'}).join(""):'<div class="mut" style="font-size:13px">Utwórz trening (np. „Nogi”) i dodawaj do niego ćwiczenia plusikiem w zakładce Ćwiczenia.</div>';
+  c.innerHTML=PL.length?PL.map(function(p,i){return '<details><summary><span>'+esc(p.n)+'</span><span class="c">'+p.e.length+' ćw.</span></summary>'+(p.e.length?p.e.map(function(n,j){return '<div class="pe"><span>'+esc(n)+'</span><button data-i="'+i+'" data-j="'+j+'" class="prm" aria-label="Usuń">✕</button></div>'}).join(""):'<div class="mut pe" style="font-size:13px">Pusto — dodaj ćwiczenia plusikiem w zakładce 📖 Ćwiczenia.</div>')+'<button class="padd" data-i="'+i+'">＋ Dodaj ćwiczenia</button><button class="pd" data-i="'+i+'">Usuń trening</button></details>'}).join(""):'<div class="mut" style="font-size:13px">Utwórz trening (np. „Nogi”) i dodawaj do niego ćwiczenia plusikiem w zakładce Ćwiczenia.</div>';
   c.querySelectorAll(".prm").forEach(function(b){b.onclick=function(){PL[+b.dataset.i].e.splice(+b.dataset.j,1);plSave();plRender()}});
+  c.querySelectorAll(".padd").forEach(function(b){b.onclick=function(){shPick(+b.dataset.i)}});
   c.querySelectorAll(".pd").forEach(function(b){b.onclick=function(){if(confirm("Usunąć ten trening?")){PL.splice(+b.dataset.i,1);plSave();plRender()}}});
 }
 var EXG=null,GI={"Klatka":"🫁","Plecy":"🦍","Barki":"🏔️","Biceps":"💪","Triceps":"🔱","Przedramiona":"🤜","Brzuch":"🔥","Pośladki":"🍑","Uda przód":"🦵","Uda tył":"🦿","Łydki":"👟","Cardio":"🏃"};
