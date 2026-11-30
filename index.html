@@ -46,7 +46,22 @@ body{padding-bottom:90px}
 .tab.on span{filter:none;opacity:1}
 .empty{text-align:center;padding:36px 12px}
 .empty .big{font-size:40px}
-#reader{width:100%;border-radius:12px;overflow:hidden;margin-top:8px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+.ov.on{opacity:1;visibility:visible}
+.ovbox{position:relative;width:min(92vw,420px);aspect-ratio:3/4;max-height:70vh;border-radius:22px;overflow:hidden;background:#000;transform:scale(.92) translateY(24px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ov.on .ovbox{transform:none}
+#reader{width:100%;height:100%;border:0!important;padding:0!important;margin:0}
+#reader__scan_region{height:100%}
+#reader video{width:100%!important;height:100%!important;object-fit:cover}
+.frame{position:absolute;inset:20% 9%;border:2px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.frame i{position:absolute;left:6%;right:6%;top:8%;height:2px;border-radius:2px;background:#34d399;box-shadow:0 0 12px #34d399;animation:scl 1.6s ease-in-out infinite alternate}
+@keyframes scl{from{top:8%}to{top:92%}}
+.ov.ok .frame{border-color:#34d399;box-shadow:0 0 0 999px rgba(0,0,0,.35),0 0 24px #34d399}
+.ovx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;padding:0;z-index:2}
+.ovmsg{color:#fff;margin-top:18px;font-size:15px;text-align:center;padding:0 24px;min-height:44px}
+#v-train,#v-macro,#v-prof,#v-set{animation:fi .28s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#prod:not([hidden]){animation:fi .35s ease}
 .nb{flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 2px}
 .nb b{display:block;font-size:18px}
 .nb span{font-size:12px;color:var(--mut)}
@@ -75,11 +90,8 @@ body{padding-bottom:90px}
   <div class="card"><div class="nav" style="margin:0"><button class="g" id="mprev">‹</button><b id="mdt"></b><button class="g" id="mnext">›</button></div><div id="msum"></div></div>
   <div class="card"><b>Skanuj produkt</b>
     <button id="scan" style="width:100%;margin-top:8px">📷 Skanuj kod</button>
-    <button id="pbtn" class="g" style="width:100%;margin-top:8px">📸 Zdjęcie kodu</button><input type="file" id="sf" accept="image/*" capture="environment" hidden>
     <div id="smsg" style="font-size:14px;margin-top:8px;min-height:18px"></div>
-    <div id="reader" hidden></div>
     <div class="row" style="margin-top:8px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
-    <div id="rtmp" style="display:none"></div>
     <div id="plist"></div>
     <div id="prod" hidden style="margin-top:8px">
       <b id="pname"></b>
@@ -110,6 +122,11 @@ body{padding-bottom:90px}
     <div class="it" style="border:0"><span>Dane i kopia zapasowa</span><span class="mut">›</span></div>
   </div>
   <div class="mut" style="text-align:center">Wkrótce więcej opcji</div>
+</div>
+<div id="ov" class="ov">
+  <button id="ovx" class="ovx" aria-label="Zamknij">✕</button>
+  <div class="ovbox"><div id="reader"></div><div class="frame"><i></i></div></div>
+  <div id="ovmsg" class="ovmsg"></div>
 </div>
 <nav class="tabs"><div>
   <button class="tab" id="t-train"><span>🏋️</span>Treningi</button>
@@ -153,32 +170,33 @@ gv("madd").onclick=function(){
 function mgo(d){var x=new Date(sel+"T12:00:00");x.setDate(x.getDate()+d);sel=iso(x);cur=new Date(x);ed=-1;gv("add").textContent="Dodaj";mreset();cal();day();mac()}
 gv("mprev").onclick=function(){mgo(-1)};gv("mnext").onclick=function(){mgo(1)};
 var SC=null,PR=null,PL=[];
-function smsg(t){gv("smsg").textContent=t}
+function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t}
 window.onerror=function(m){smsg("Błąd: "+m)};
 function r1(x){return String(Math.round(x*10)/10)}
-function stopScan(){if(SC){var s=SC;SC=null;try{s.stop().then(function(){try{s.clear()}catch(e){}}).catch(function(){})}catch(e){}}gv("reader").hidden=true;gv("scan").textContent="📷 Skanuj kod"}
+function ovOpen(){gv("ov").classList.remove("ok");gv("ov").classList.add("on");document.body.style.overflow="hidden"}
+function ovClose(){gv("ov").classList.remove("on");document.body.style.overflow=""}
+function stopScan(){if(SC){var s=SC;SC=null;try{s.stop().then(function(){try{s.clear()}catch(e){}}).catch(function(){})}catch(e){}}ovClose()}
 function loadLib(cb,i){i=i||0;var U=["https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js","https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"];if(window.Html5Qrcode)return cb(true);if(i>=U.length)return cb(false);var s=document.createElement("script"),dn=false;function fin(){if(dn)return;dn=true;if(window.Html5Qrcode)cb(true);else loadLib(cb,i+1)}s.onload=fin;s.onerror=fin;setTimeout(fin,7000);s.src=U[i];document.head.appendChild(s)}
 gv("scan").onclick=function(){
-  if(SC){stopScan();return}
-  smsg("Ładuję skaner…");gv("smsg").dataset.ok="";
+  if(SC)return;
+  smsg("Ładuję skaner…");gv("smsg").dataset.ok="";ovOpen();
   loadLib(function(ok){
-    if(!ok){smsg("Nie udało się załadować biblioteki skanera. Wpisz numer kodu lub nazwę.");return}
-    gv("reader").hidden=false;gv("scan").textContent="✕ Zamknij skaner";
-    smsg("Skaner gotowy, proszę o dostęp do aparatu…");var q=new Html5Qrcode("reader");SC=q;setTimeout(function(){if(SC===q&&!gv("smsg").dataset.ok)smsg("Aparat nie odpowiada. Użyj „Zdjęcie kodu” albo wpisz numer.")},10000);
-    q.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:140}},function(code){stopScan();smsg("Kod: "+code);lookup(code)},function(){}).then(function(){gv("smsg").dataset.ok="1";smsg("Skieruj aparat na kod kreskowy.")}).catch(function(err){SC=null;gv("reader").hidden=true;gv("scan").textContent="📷 Skanuj kod";smsg("Aparat niedostępny ("+((err&&(err.name||err.message))||err)+"). Użyj „Zdjęcie kodu” albo wpisz numer.")});
+    if(!ok){smsg("Nie udało się załadować skanera. Wpisz numer kodu lub nazwę.");setTimeout(ovClose,2200);return}
+    smsg("Proszę o dostęp do aparatu…");
+    var q=new Html5Qrcode("reader");SC=q;
+    setTimeout(function(){if(SC===q&&!gv("smsg").dataset.ok)smsg("Aparat nie odpowiada. Zamknij i wpisz numer kodu.")},10000);
+    q.start({facingMode:"environment"},{fps:10},function(code){
+      if(gv("ov").classList.contains("ok"))return;
+      gv("ov").classList.add("ok");smsg("Znaleziono kod ✓");
+      try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}
+      setTimeout(function(){stopScan();lookup(code)},350);
+    },function(){}).then(function(){gv("smsg").dataset.ok="1";smsg("Skieruj aparat na kod kreskowy")}).catch(function(err){SC=null;smsg("Aparat niedostępny ("+((err&&(err.name||err.message))||err)+"). Wpisz numer kodu lub nazwę.");setTimeout(ovClose,2600)});
   });
 };
-gv("pbtn").onclick=function(){gv("sf").click()};
-gv("sf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var inp=this;smsg("Ładuję skaner…");
-  loadLib(function(ok){if(!ok){smsg("Nie udało się załadować biblioteki skanera. Wpisz numer kodu lub nazwę.");inp.value="";return}
-    smsg("Czytam kod ze zdjęcia…");
-    var q=new Html5Qrcode("rtmp");
-    q.scanFile(f,false).then(function(code){smsg("Kod: "+code);lookup(code)}).catch(function(){smsg("Nie udało się odczytać kodu. Zrób zdjęcie bliżej i prosto albo wpisz numer.")}).then(function(){inp.value=""});
-  });
-};
+gv("ovx").onclick=stopScan;
 function off(p){var n=p.nutriments||{};function v(k){return parseFloat(n[k])||0}var kc=v("energy-kcal_100g");if(!kc&&n["energy_100g"])kc=parseFloat(n["energy_100g"])/4.184;return {name:p.product_name||"Produkt bez nazwy",brand:p.brands||"",k:kc,p:v("proteins_100g"),c:v("carbohydrates_100g"),f:v("fat_100g")}}
 function pcalc(){if(!PR)return;var g=parseFloat(gv("pg").value)||0,m=g/100;function box(v,l){return '<div class="nb"><b>'+v+'</b><span>'+l+'</span></div>'}gv("pinfo").innerHTML=box(Math.round(PR.k*m),"kcal")+box(r1(PR.p*m),"Białko")+box(r1(PR.c*m),"Węgle")+box(r1(PR.f*m),"Tłuszcz")}
-function show(p){PR=p;gv("prod").hidden=false;gv("pname").textContent=p.name+(p.brand?" · "+p.brand:"");gv("pg").value=100;pcalc()}
+function show(p){PR=p;gv("prod").hidden=false;gv("pname").textContent=p.name+(p.brand?" · "+p.brand:"");gv("pg").value=100;pcalc();setTimeout(function(){gv("prod").scrollIntoView({behavior:"smooth",block:"center"})},80)}
 function lookup(code){
   code=String(code).replace(/\D/g,"");if(!code){smsg("Wpisz same cyfry kodu.");return}
   smsg("Szukam produktu…");gv("plist").innerHTML="";
