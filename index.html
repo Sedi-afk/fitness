@@ -156,8 +156,9 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .eqt{white-space:nowrap}
 .lnk{padding:11px 6px!important}
 /* --- moje treningi --- */
-.plus{width:36px;height:36px;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--ac)!important;border:2px solid var(--ac)!important;font-size:22px;font-weight:500;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;margin-left:2px;transition:transform .12s,background .15s}.plus:active{transform:scale(.88)}
-.plus.in{background:var(--ac)!important;color:#fff!important;font-size:17px}
+.plus{width:26px;height:26px;padding:0!important;border-radius:8px!important;border:0!important;flex:none;margin:0 0 0 2px;color:var(--ac)!important;font-size:13px;font-weight:700;line-height:26px;text-align:center;background:linear-gradient(currentColor,currentColor) center/10px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 10px no-repeat,rgba(37,99,235,.12)!important;transition:transform .12s}
+.plus:active{transform:scale(.88)}
+.plus.in{background:var(--ac)!important;color:#fff!important}
 .pick{max-height:46vh;overflow:auto;margin-top:10px}
 .pick .pli{padding:10px 12px;margin-bottom:6px}
 .pick .pli small{color:var(--mut);margin-left:auto;font-size:11px}
@@ -416,7 +417,7 @@ function plRender(){
 }
 var EXG=null,GI={"Klatka":"🫁","Plecy":"🦍","Barki":"🏔️","Biceps":"💪","Triceps":"🔱","Przedramiona":"🤜","Brzuch":"🔥","Pośladki":"🍑","Uda przód":"🦵","Uda tył":"🦿","Łydki":"👟","Cardio":"🏃"};
 function nz(s){return String(s).toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,"")}
-function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span><button class="plus'+(inPl(e[1])?' in':'')+'" data-n="'+esc(e[1])+'" aria-label="Dodaj do treningu">'+(inPl(e[1])?'✓':'+')+'</button></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div><div class="exm" data-en="'+esc(e[2])+'"></div>'+esc(e[4])+'<div class="row" style="margin-top:10px"><a class="lnk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e[2]+" exercise form")+'">▶ YouTube</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e[2]+" exercise gif")+'">🖼️ Gify</a></div><button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
+function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span><button class="plus'+(inPl(e[1])?' in':'')+'" data-n="'+esc(e[1])+'" aria-label="Dodaj do treningu">'+(inPl(e[1])?'✓':'')+'</button></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div><div class="exm" data-en="'+esc(e[2])+'"></div>'+esc(e[4])+'<div class="row" style="margin-top:10px"><a class="lnk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e[2]+" exercise form")+'">▶ YouTube</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e[2]+" exercise gif")+'">🖼️ Gify</a></div><button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
 function exRender(){
   var q=nz(gv("exq").value.trim()),h="";
   if(q){
