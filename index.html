@@ -59,6 +59,16 @@ body{padding-bottom:90px}
 .ov.ok .frame{border-color:#34d399;box-shadow:0 0 0 999px rgba(0,0,0,.35),0 0 24px #34d399}
 .ovx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;padding:0;z-index:2}
 .ovmsg{color:#fff;margin-top:18px;font-size:15px;text-align:center;padding:0 24px;min-height:44px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.rc b{font-size:26px}
+.rc span{font-size:12px;color:var(--mut)}
+.mm{margin:9px 0}
+#smsg{font-size:14px;margin:0 0 12px;text-align:center}
+#smsg:empty{display:none}
+summary{cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open]>summary{margin-bottom:6px}
 #v-train,#v-macro,#v-prof,#v-set{animation:fi .28s ease}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #prod:not([hidden]){animation:fi .35s ease}
@@ -81,17 +91,23 @@ body{padding-bottom:90px}
   <div id="list"></div>
   <div class="mut" id="sum" style="margin:6px 0"></div>
   <select id="type"><option value="gym">Siłownia</option><option value="run">Bieganie</option></select>
-  <input id="name" placeholder="Opis (np. klatka + triceps / 5 km / kurczak z ryżem)">
+  <input id="name" placeholder="Opis (opcjonalnie, np. klatka + triceps)">
   <div class="row"><input id="num" type="number" inputmode="decimal" placeholder="Czas w minutach (np. 120)"></div>
   <button id="add" style="width:100%;margin-top:6px">Dodaj</button>
 </div>
 </div>
 <div id="v-macro" hidden>
-  <div class="card"><div class="nav" style="margin:0"><button class="g" id="mprev">‹</button><b id="mdt"></b><button class="g" id="mnext">›</button></div><div id="msum"></div></div>
-  <div class="card"><b>Skanuj produkt</b>
-    <button id="scan" style="width:100%;margin-top:8px">📷 Skanuj kod</button>
-    <div id="smsg" style="font-size:14px;margin-top:8px;min-height:18px"></div>
-    <div class="row" style="margin-top:8px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
+  <div class="card" style="padding:8px 12px"><div class="nav" style="margin:0"><button class="g" id="mprev">‹</button><b id="mdt" style="text-transform:capitalize"></b><button class="g" id="mnext">›</button></div></div>
+  <div class="card"><div id="msum"></div></div>
+  <div class="row" style="margin-bottom:12px"><button id="scan" style="flex:1">📷 Skanuj kod</button><button id="mtog" class="g" style="flex:1">✍️ Ręcznie</button></div>
+  <div id="smsg"></div>
+  <div class="card" id="mform" hidden><b id="mft">Dodaj posiłek</b>
+    <input id="mn" placeholder="Nazwa (np. kurczak z ryżem)">
+    <div class="row"><input id="mk" type="number" inputmode="decimal" placeholder="kcal"><input id="mp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
+    <div class="row"><input id="mc" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mf" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
+    <button id="madd" style="width:100%;margin-top:6px">Dodaj</button></div>
+  <div class="card"><b>Szukaj produktu</b>
+    <div class="row" style="margin-top:6px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
     <div id="plist"></div>
     <div id="prod" hidden style="margin-top:8px">
       <b id="pname"></b>
@@ -100,17 +116,13 @@ body{padding-bottom:90px}
       <button id="padd" style="width:100%;margin-top:8px">Dodaj do dnia</button>
     </div>
   </div>
-  <div class="card"><b>Dodaj posiłek</b>
-    <input id="mn" placeholder="Nazwa (np. kurczak z ryżem)">
-    <div class="row"><input id="mk" type="number" inputmode="decimal" placeholder="kcal"><input id="mp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
-    <div class="row"><input id="mc" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mf" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
-    <button id="madd" style="width:100%;margin-top:6px">Dodaj</button></div>
   <div class="card"><div class="nav" style="margin:0 0 4px"><b>Posiłki</b><button class="g" id="mrst" style="padding:6px 10px;font-size:14px">✕ Reset dnia</button></div><div id="mlist"></div></div>
-  <div class="card"><b>Cele dzienne</b>
+  <details class="card"><summary>🎯 Cele dzienne</summary>
     <div class="it"><span>Kalorie (kcal)</span><input id="goal" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
     <div class="it"><span>Białko (g)</span><input id="gp" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
     <div class="it"><span>Węglowodany (g)</span><input id="gc" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
-    <div class="it" style="border:0"><span>Tłuszcze (g)</span><input id="gf" type="number" inputmode="numeric" style="width:90px;margin:0"></div></div>
+    <div class="it" style="border:0"><span>Tłuszcze (g)</span><input id="gf" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
+  </details>
 </div>
 <div id="v-prof" hidden>
   <div class="card empty"><div class="big">👤</div><b>Profil</b><div class="mut" style="margin-top:6px">Tutaj dodamy Twoje dane, cele i postępy.</div></div>
@@ -147,19 +159,27 @@ var TT={train:"Treningi",macro:"Macro",prof:"Profil",set:"Ustawienia"};
 var G={p:160,c:280,f:80},me=-1;try{var g0=JSON.parse(localStorage.getItem("fit_g")||"null");if(g0)G=g0}catch(e){}
 function gv(i){return document.getElementById(i)}
 ["p","c","f"].forEach(function(k){var el=gv("g"+k);el.value=G[k];el.onchange=function(){G[k]=+this.value||0;try{localStorage.setItem("fit_g",JSON.stringify(G))}catch(e){}mac()}});
-function mrow(l,v,g,u){var p=g>0?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="it" style="border:0;padding:0"><span>'+l+'</span><span class="mut">'+Math.round(v)+" / "+g+" "+u+'</span></div><div class="bar" style="height:8px;margin:4px 0 0"><i style="width:'+p+'%;background:'+(g>0&&v>=g?"#34d399":"var(--ac)")+'"></i></div></div>'}
-function mreset(){me=-1;["mn","mk","mp","mc","mf"].forEach(function(i){gv(i).value=""});gv("madd").textContent="Dodaj"}
+function mm(l,v,g,col){var q=g>0?Math.min(100,v/g*100):0;return '<div class="mm"><div class="it" style="border:0;padding:0"><span>'+l+'</span><span class="mut">'+Math.round(v)+" / "+g+' g</span></div><div class="bar" style="height:6px;margin:4px 0 0"><i style="width:'+q+'%;background:'+col+'"></i></div></div>'}
+function msumHtml(t){
+  var C=2*Math.PI*52,p=goal>0?Math.min(1,t.k/goal):0,ok=goal>0&&t.k>=goal,left=Math.round(goal-t.k);
+  var ring='<div class="ring"><svg viewBox="0 0 120 120" width="132" height="132"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--bd)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="'+(ok?"#34d399":"var(--ac)")+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(p*C)+" "+C+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b>'+Math.round(t.k)+'</b><span>z '+goal+' kcal</span></div></div>';
+  var side='<div style="flex:1;min-width:0">'+mm("Białko",t.p,G.p,"#60a5fa")+mm("Węgle",t.c,G.c,"#fbbf24")+mm("Tłuszcze",t.f,G.f,"#f472b6")+'</div>';
+  var note=left>=0?"Zostało "+left+" kcal":"Przekroczono o "+(-left)+" kcal";
+  return '<div class="row" style="align-items:center;gap:14px">'+ring+side+'</div><div class="mut" style="text-align:center;margin-top:8px">'+note+'</div>'
+}
+function pdate(k){var d=new Date(k+"T12:00:00");return (k==iso(new Date())?"Dziś · ":"")+d.toLocaleDateString("pl-PL",{weekday:"long",day:"numeric",month:"long"})}
+function mreset(){me=-1;["mn","mk","mp","mc","mf"].forEach(function(i){gv(i).value=""});gv("madd").textContent="Dodaj";gv("mft").textContent="Dodaj posiłek";gv("mform").hidden=true}
 function mac(){
-  gv("mdt").textContent=sel;
+  gv("mdt").textContent=pdate(sel);
   var it=S[sel]||[],t={k:0,p:0,c:0,f:0},h="";
   var rb=gv("mrst");rb.style.display=it.some(function(e){return e.t=="meal"})?"":"none";rb.textContent="✕ Reset dnia";rb.dataset.c="";
   rb.onclick=function(){if(rb.dataset.c!=="1"){rb.dataset.c="1";rb.textContent="Na pewno?";setTimeout(function(){if(rb.dataset.c==="1"){rb.dataset.c="";rb.textContent="✕ Reset dnia"}},3000);return}S[sel]=(S[sel]||[]).filter(function(e){return e.t!="meal"});if(!S[sel].length)delete S[sel];mreset();save();cal();day();mac()};
   it.forEach(function(e,i){if(e.t!="meal")return;var k=parseFloat(e.n)||0,p=parseFloat(e.p)||0,c=parseFloat(e.c)||0,f=parseFloat(e.f)||0;t.k+=k;t.p+=p;t.c+=c;t.f+=f;
     h+='<div class="it"><span>'+esc(e.s)+'<br><span class="mut">B '+p+" · W "+c+" · T "+f+'</span></span><span class="mut">'+k+' kcal<button class="x me" data-i="'+i+'">✎</button><button class="x md" data-i="'+i+'">✕</button></span></div>'});
-  gv("msum").innerHTML=mrow("Kalorie",t.k,goal,"kcal")+mrow("Białko",t.p,G.p,"g")+mrow("Węgle",t.c,G.c,"g")+mrow("Tłuszcze",t.f,G.f,"g");
+  gv("msum").innerHTML=msumHtml(t);
   gv("mlist").innerHTML=h||'<div class="mut">Brak posiłków.</div>';
   document.querySelectorAll(".md").forEach(function(b){b.onclick=function(){S[sel].splice(+b.dataset.i,1);mreset();save();cal();day();mac()}});
-  document.querySelectorAll(".me").forEach(function(b){b.onclick=function(){var e=S[sel][+b.dataset.i];me=+b.dataset.i;gv("mn").value=e.s;gv("mk").value=e.n||"";gv("mp").value=e.p||"";gv("mc").value=e.c||"";gv("mf").value=e.f||"";gv("madd").textContent="Zapisz zmiany";gv("mn").focus()}});
+  document.querySelectorAll(".me").forEach(function(b){b.onclick=function(){var e=S[sel][+b.dataset.i];me=+b.dataset.i;gv("mform").hidden=false;gv("mft").textContent="Edytuj posiłek";gv("mn").value=e.s;gv("mk").value=e.n||"";gv("mp").value=e.p||"";gv("mc").value=e.c||"";gv("mf").value=e.f||"";gv("madd").textContent="Zapisz zmiany";gv("mn").focus()}});
 }
 gv("madd").onclick=function(){
   var s=gv("mn").value.trim();if(!s)return;
@@ -168,6 +188,7 @@ gv("madd").onclick=function(){
   mreset();save();cal();day();mac();
 };
 function mgo(d){var x=new Date(sel+"T12:00:00");x.setDate(x.getDate()+d);sel=iso(x);cur=new Date(x);ed=-1;gv("add").textContent="Dodaj";mreset();cal();day();mac()}
+gv("mtog").onclick=function(){if(gv("mform").hidden){gv("mform").hidden=false;gv("mn").focus()}else mreset()};
 gv("mprev").onclick=function(){mgo(-1)};gv("mnext").onclick=function(){mgo(1)};
 var SC=null,PR=null,PL=[];
 function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t}
@@ -253,7 +274,7 @@ function day(){
   var it=S[sel]||[],h="",kc=0;
   it.forEach(function(e,i){
     if(e.t=="meal")return;
-    h+='<div class="it"><span>'+({gym:"🏋️",run:"🏃",meal:"🍽️"})[e.t]+" "+esc(e.s)+'</span><span class="mut">'+(e.n?fmt(e):"")+'<button class="x ed" data-i="'+i+'">✎</button><button class="x del" data-i="'+i+'">✕</button></span></div>';
+    h+='<div class="it"><span>'+({gym:"🏋️",run:"🏃",meal:"🍽️"})[e.t]+" "+(esc(e.s)||({gym:"Siłownia",run:"Bieganie",meal:"Posiłek"})[e.t])+'</span><span class="mut">'+(e.n?fmt(e):"")+'<button class="x ed" data-i="'+i+'">✎</button><button class="x del" data-i="'+i+'">✕</button></span></div>';
   });
   document.getElementById("list").innerHTML=h||'<div class="mut">Brak wpisów.</div>';
   document.getElementById("sum").textContent=kc?"Kalorie dnia: "+kc+" / "+goal+" kcal":"";
@@ -263,7 +284,6 @@ function day(){
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 document.getElementById("add").onclick=function(){
   var s=document.getElementById("name").value.trim(),n=document.getElementById("num").value;
-  if(!s)return;
   var en={t:document.getElementById("type").value,s:s,n:n};if(ed>=0&&S[sel]&&S[sel][ed]){S[sel][ed]=en}else{(S[sel]=S[sel]||[]).push(en)}ed=-1;document.getElementById("add").textContent="Dodaj";
   save();document.getElementById("name").value="";document.getElementById("num").value="";cal();day();
 };
