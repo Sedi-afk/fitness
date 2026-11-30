@@ -271,7 +271,7 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
   </div>
   <div class="card"><b>Aplikacja</b>
     <div class="mut" style="font-size:13px;margin:4px 0 10px">Jeśli po aktualizacji nie widzisz zmian, nie musisz usuwać apki — odśwież ją tutaj. Twoje dane zostają.</div>
-    <div class="mut" id="ver" style="font-size:12px;margin-bottom:8px"></div>
+    <div class="nav" style="margin:10px 0"><span>Wersja</span><b id="ver"></b></div>
     <button id="upd" style="width:100%">🔄 Pobierz najnowszą wersję</button>
     <button id="rst" class="rstb" style="width:100%;margin-top:10px">🗑️ Resetuj wszystkie dane</button>
   </div>
@@ -392,7 +392,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="30.11 · 23:45";
+var APPV="1.0.30";
 var PLT=[["Niebieski","#2563eb","#7c3aed","#16a34a"],["Pomarańcz","#f97316","#dc2626","#0d9488"],["Zieleń","#16a34a","#0f766e","#eab308"],["Róż","#db2777","#7c3aed","#0ea5e9"],["Turkus","#0d9488","#2563eb","#f59e0b"],["Karmin","#e11d48","#f97316","#64748b"]];
 var PI=0;try{PI=+localStorage.getItem("fit_pal")||0}catch(e){}if(!PLT[PI])PI=0;
 function applyPal(){
@@ -575,7 +575,7 @@ gv("upd").onclick=function(){
   var t=setTimeout(done,6000);
   fetch(u+"?v="+Date.now(),{cache:"reload"}).then(function(){return fetch(u,{cache:"reload"})}).then(function(){clearTimeout(t);done()}).catch(function(){clearTimeout(t);done()});
 };
-gv("ver").textContent="Wersja: "+APPV;
+gv("ver").textContent=APPV;
 gv("rst").onclick=function(){
   if(!confirm("Na pewno usunąć WSZYSTKIE dane (kalendarz, jedzenie, wagę, treningi, plan tygodnia)? Tego nie da się cofnąć."))return;
   if(!confirm("Ostatnie pytanie: zresetować aplikację do stanu początkowego?"))return;
