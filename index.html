@@ -222,7 +222,9 @@ input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translat
 #ps.on{opacity:1;pointer-events:auto}
 #ps .psb{background:var(--card);width:100%;max-width:480px;height:88vh;height:88dvh;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #ps.on .psb{transform:none}
-#ps .psc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.lock,html.lock body{overflow:hidden!important;height:100%}
+#ps .psb{overflow:hidden}
+#ps .psc{flex:1;min-height:0;touch-action:pan-y;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:12px 0 4px}
 .ym b{display:block;font-size:12px;margin-bottom:4px;text-transform:capitalize}
 .yd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
@@ -433,8 +435,9 @@ mpRender();
 gv("mprev").onclick=function(){mgo(-1)};gv("mnext").onclick=function(){mgo(1)};
 var SC=null,PR=null,PRL=[];
 function smsg(t){gv("smsg").textContent=t;gv("ovmsg").textContent=t;gv("psmsg").textContent=t}
-function psOpen(){gv("ps").classList.add("on")}
-function psClose(){gv("ps").classList.remove("on");gv("sq").blur()}
+function psOpen(){gv("ps").classList.add("on");document.documentElement.classList.add("lock")}
+function psClose(){gv("ps").classList.remove("on");gv("sq").blur();document.documentElement.classList.remove("lock")}
+document.addEventListener("touchmove",function(e){if(gv("ps").classList.contains("on")&&!(e.target.closest&&e.target.closest(".psc")))e.preventDefault()},{passive:false});
 gv("psopen").onclick=function(){psOpen();setTimeout(function(){gv("sq").focus()},260)};
 gv("psx").onclick=psClose;
 gv("ps").onclick=function(e){if(e.target===this)psClose()};
@@ -541,7 +544,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;gv("plist").hidden=false;gv("plist").innerHTML="";PR=null;gv("sq").value="";psClose();smsg("Dodano ✓");setTimeout(function(){smsg("")},2500);
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.41";
+var APPV="1.0.42";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
@@ -576,13 +579,13 @@ applyTh();
 var PL=[];try{PL=JSON.parse(localStorage.getItem("fit_pl")||"[]")}catch(e){}
 function plSave(){try{localStorage.setItem("fit_pl",JSON.stringify(PL))}catch(e){}}
 function inPl(n){return PL.some(function(p){return p.e.indexOf(n)>-1})}
-function shClose(){gv("sh").classList.remove("on")}
+function shClose(){gv("sh").classList.remove("on");document.documentElement.classList.remove("lock")}
 gv("sh").onclick=function(e){if(e.target===this)shClose()};
 function shOpen(n){
   var h='<div class="nav" style="margin:0 0 4px"><b>Dodaj do treningu</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="margin-bottom:12px;font-size:13px">'+esc(n)+'</div>';
   h+=PL.length?PL.map(function(p,i){var on=p.e.indexOf(n)>-1;return '<button class="pli'+(on?' on':'')+'" data-i="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><b>'+esc(p.n)+'</b><span class="c">'+p.e.length+' ćw.</span></button>'}).join(""):'<div class="mut" style="margin-bottom:12px">Nie masz jeszcze żadnego treningu — utwórz pierwszy poniżej.</div>';
   h+='<div class="row" style="margin-top:6px"><input id="shn" placeholder="Nowy trening, np. Nogi" style="margin:0"><button id="sha" style="flex:none">Utwórz</button></div>';
-  gv("shb").innerHTML=h;gv("sh").classList.add("on");
+  gv("shb").innerHTML=h;gv("sh").classList.add("on");document.documentElement.classList.add("lock");
   gv("shx").onclick=function(){shClose();exRender()};
   document.querySelectorAll("#shb .pli").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.i],k=p.e.indexOf(n);if(k>-1)p.e.splice(k,1);else p.e.push(n);plSave();shOpen(n);plRender()}});
   gv("sha").onclick=function(){var v=gv("shn").value.trim();if(!v)return;PL.push({n:v,e:[n]});plSave();shOpen(n);plRender()};
@@ -591,7 +594,7 @@ function shPick(i,g){
   var p=PL[i];if(!p)return;
   if(g===undefined)g=null;
   gv("shb").innerHTML='<div class="nav" style="margin:0 0 4px"><b>'+esc(p.n)+'</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="font-size:13px;margin-bottom:8px">Wybierz ćwiczenia do tego treningu</div><input id="shq" placeholder="🔎 Szukaj ćwiczenia" style="margin:0"><div id="shg"></div><div class="pick" id="shl"></div>';
-  gv("sh").classList.add("on");
+  gv("sh").classList.add("on");document.documentElement.classList.add("lock");
   gv("shx").onclick=function(){shClose();plRender();exRender()};
   function list(){
     var q=nz(gv("shq").value.trim()),h="",gh="";
