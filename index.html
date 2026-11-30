@@ -128,6 +128,12 @@ details.ex:last-child{border-bottom:0}
 details.ex summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;font-weight:600;font-size:15px}
 .eqt{font-size:11px;font-weight:600;color:var(--ac);background:rgba(37,99,235,.12);padding:3px 9px;border-radius:20px;white-space:nowrap}
 .exd{padding:0 0 14px;font-size:15px;line-height:1.5}
+/* --- podgląd ćwiczeń --- */
+.fr{position:relative;margin:2px 0 6px}
+.fr img{width:100%;display:block;border-radius:12px;background:var(--bg)}
+.fr img+img{position:absolute;left:0;top:0;animation:frm 1.8s ease-in-out infinite}
+@keyframes frm{0%,100%{opacity:0}50%{opacity:1}}
+.lnk{flex:1;text-align:center;text-decoration:none;padding:10px 6px;border-radius:12px;background:var(--bd);color:var(--tx);font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -322,7 +328,7 @@ function applyTh(){
 applyTh();
 var EXG=null;
 function nz(s){return String(s).toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,"")}
-function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div>'+esc(e[4])+'<button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
+function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div><div class="exm" data-en="'+esc(e[2])+'"></div>'+esc(e[4])+'<div class="row" style="margin-top:10px"><a class="lnk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e[2]+" exercise form")+'">▶ YouTube</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e[2]+" exercise gif")+'">🖼️ Gify</a></div><button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
 function exRender(){
   var q=nz(gv("exq").value.trim()),h="";
   if(q){
@@ -342,6 +348,30 @@ function exRender(){
     gv("type").value="gym";gv("num").placeholder=ph.gym;gv("name").value=e[1];
     tab("train");setTimeout(function(){gv("name").scrollIntoView({behavior:"smooth",block:"center"})},120)}});
 }
+var DB=null,DBQ=null,DBF=false,DBASE="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/";
+function tok(s){return String(s).toLowerCase().replace(/push[\s-]?ups?/g,"pushup").replace(/pull[\s-]?ups?/g,"pullup").replace(/chin[\s-]?ups?/g,"chinup").replace(/sit[\s-]?ups?/g,"situp").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w&&["the","with","medium","grip","machine","on","to","a","and"].indexOf(w)<0}).map(function(w){return w.replace(/s$/,"")})}
+function dbLoad(cb){
+  if(DB||DBF)return cb();
+  if(DBQ){DBQ.push(cb);return}
+  DBQ=[cb];
+  function done(){var q=DBQ;DBQ=null;q.forEach(function(f){f()})}
+  fetch(DBASE+"exercises.json").then(function(r){return r.json()}).then(function(d){DB=Array.isArray(d)?d:null;if(!DB)DBF=true;done()}).catch(function(){DBF=true;done()});
+}
+function dbFind(en){
+  var a=tok(en),best=null,bs=0;
+  DB.forEach(function(d){var b=tok(d.name||""),n=0;a.forEach(function(w){if(b.indexOf(w)>-1)n++});var u=a.length+b.length-n,sc=u?n/u:0;if(sc>bs){bs=sc;best=d}});
+  return bs>=0.66?best:null;
+}
+function exMedia(box){
+  if(box.dataset.done)return;box.dataset.done="1";
+  dbLoad(function(){
+    if(!DB)return;
+    var d=dbFind(box.dataset.en);if(!d||!d.images||!d.images.length)return;
+    var im=d.images.slice(0,2).map(function(x){return '<img loading="lazy" alt="" onerror="this.style.display=\'none\'" src="'+DBASE+'exercises/'+encodeURI(x)+'">'}).join("");
+    box.innerHTML='<div class="fr">'+im+'</div><div class="mut" style="font-size:12px;margin-bottom:8px">Ilustracja: '+esc(d.name)+' (może to być podobny wariant)</div>';
+  });
+}
+document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("ex")&&t.open){var b=t.querySelector(".exm");if(b)exMedia(b)}},true);
 gv("exq").oninput=exRender;
 var CUR="train",TO=["train","ex","macro","prof","set"],sx=0,sy=0,lx=0,ly=0,st=0,ss=false;
 function resetView(){var v=gv("v-"+CUR);v.style.transition="transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease";v.style.transform="";v.style.opacity="";setTimeout(function(){v.style.transition=""},340)}
