@@ -179,6 +179,8 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .plc .pe span{flex:1}
 .plc .pe button,.plc .pd{background:transparent!important;color:var(--mut)!important;padding:4px 8px!important}
 .plc .pd{color:#dc2626!important;font-size:13px;margin:4px 0 10px}
+.plc .pe input{width:72px;margin:0;padding:6px 8px;text-align:center;font-size:14px;flex:none}
+.plc .pe span{min-width:0}
 </style>
 </head>
 <body>
@@ -422,8 +424,11 @@ function shPick(i,g){
 }
 function plRender(){
   var c=gv("plc");if(!c)return;
-  c.innerHTML=PL.length?PL.map(function(p,i){return '<details><summary><span>'+esc(p.n)+'</span><span class="c">'+p.e.length+' ćw.</span></summary>'+(p.e.length?p.e.map(function(n,j){return '<div class="pe"><span>'+esc(n)+'</span><button data-i="'+i+'" data-j="'+j+'" class="prm" aria-label="Usuń">✕</button></div>'}).join(""):'<div class="mut pe" style="font-size:13px">Pusto — dodaj ćwiczenia plusikiem w zakładce 📖 Ćwiczenia.</div>')+'<button class="padd" data-i="'+i+'">＋ Dodaj ćwiczenia</button><button class="pd" data-i="'+i+'">Usuń trening</button></details>'}).join(""):'<div class="mut" style="font-size:13px">Utwórz trening (np. „Nogi”) i dodawaj do niego ćwiczenia plusikiem w zakładce Ćwiczenia.</div>';
-  c.querySelectorAll(".prm").forEach(function(b){b.onclick=function(){PL[+b.dataset.i].e.splice(+b.dataset.j,1);plSave();plRender()}});
+  var op=[];c.querySelectorAll("details").forEach(function(d,k){if(d.open)op.push(k)});
+  c.innerHTML=PL.length?PL.map(function(p,i){return '<details><summary><span>'+esc(p.n)+'</span><span class="c">'+p.e.length+' ćw.</span></summary>'+(p.e.length?p.e.map(function(n,j){return '<div class="pe"><span>'+esc(n)+'</span><input class="pse" data-i="'+i+'" data-n="'+esc(n)+'" value="'+esc((p.s||{})[n]||"")+'" placeholder="4x8" maxlength="12" autocapitalize="off" autocomplete="off"><button data-i="'+i+'" data-j="'+j+'" class="prm" aria-label="Usuń">✕</button></div>'}).join(""):'<div class="mut pe" style="font-size:13px">Pusto — dodaj ćwiczenia plusikiem w zakładce 📖 Ćwiczenia.</div>')+'<button class="padd" data-i="'+i+'">＋ Dodaj ćwiczenia</button><button class="pd" data-i="'+i+'">Usuń trening</button></details>'}).join(""):'<div class="mut" style="font-size:13px">Utwórz trening (np. „Nogi”) i dodawaj do niego ćwiczenia plusikiem w zakładce Ćwiczenia.</div>';
+  op.forEach(function(k){var d=c.querySelectorAll("details")[k];if(d)d.open=true});
+  c.querySelectorAll(".pse").forEach(function(inp){inp.onchange=function(){var p=PL[+inp.dataset.i];if(!p.s)p.s={};var v=inp.value.trim();if(v)p.s[inp.dataset.n]=v;else delete p.s[inp.dataset.n];plSave()}});
+  c.querySelectorAll(".prm").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.i],n=p.e[+b.dataset.j];p.e.splice(+b.dataset.j,1);if(p.s)delete p.s[n];plSave();plRender()}});
   c.querySelectorAll(".padd").forEach(function(b){b.onclick=function(){shPick(+b.dataset.i)}});
   c.querySelectorAll(".pd").forEach(function(b){b.onclick=function(){if(confirm("Usunąć ten trening?")){PL.splice(+b.dataset.i,1);plSave();plRender()}}});
 }
