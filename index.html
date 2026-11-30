@@ -211,6 +211,11 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:20px!important;padding:6px 13px!important;font-size:13px;font-weight:600}
 .pk small{color:var(--ac);font-weight:600;font-size:11px}
+.swr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd);margin-top:8px}
+.swr span{flex:1;font-size:15px}.swr small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+input.sw{appearance:none;-webkit-appearance:none;width:50px!important;height:30px;border-radius:30px;background:var(--bd);border:0;position:relative;margin:0!important;padding:0!important;flex:none;transition:background .2s;box-shadow:none!important}
+input.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+input.sw:checked{background:var(--ac)}input.sw:checked::after{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -246,6 +251,16 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
     <div class="row"><input id="mk" type="number" inputmode="decimal" placeholder="kcal"><input id="mp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
     <div class="row"><input id="mc" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mf" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
     <button id="madd" style="width:100%;margin-top:6px">Dodaj</button></div>
+  <details class="card" id="mpc"><summary>⭐ Moje produkty</summary>
+    <div class="mut" style="font-size:13px;margin:6px 0">Własne produkty i posiłki, których nie ma w bazie kodów. Zapisz raz, dodawaj jednym kliknięciem.</div>
+    <div id="mpl"></div>
+    <div class="mpf"><b id="mpft">Nowy produkt</b>
+      <input id="mpn" placeholder="Nazwa (np. domowy omlet)">
+      <select id="mpu"><option value="g">Wartości na 100 g</option><option value="s">Wartości na 1 porcję</option></select>
+      <div class="row"><input id="mpk" type="number" inputmode="decimal" placeholder="kcal"><input id="mpp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
+      <div class="row"><input id="mpc2" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mpf2" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
+      <div class="row"><button id="mpsv" style="flex:1">Zapisz produkt</button><button id="mpcn" class="g" hidden>Anuluj</button></div></div>
+  </details>
   <div class="card"><b>Szukaj produktu</b>
     <div class="row" style="margin-top:6px"><input id="sq" placeholder="Numer kodu lub nazwa produktu"><button id="sgo" style="margin:4px 0">Szukaj</button></div>
     <div class="chips" id="bch"></div>
@@ -258,16 +273,6 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
       <button id="psv" class="g" style="width:100%;margin-top:8px">⭐ Zapisz w moich produktach</button>
     </div>
   </div>
-  <details class="card" id="mpc"><summary>⭐ Moje produkty</summary>
-    <div class="mut" style="font-size:13px;margin:6px 0">Własne produkty i posiłki, których nie ma w bazie kodów. Zapisz raz, dodawaj jednym kliknięciem.</div>
-    <div id="mpl"></div>
-    <div class="mpf"><b id="mpft">Nowy produkt</b>
-      <input id="mpn" placeholder="Nazwa (np. domowy omlet)">
-      <select id="mpu"><option value="g">Wartości na 100 g</option><option value="s">Wartości na 1 porcję</option></select>
-      <div class="row"><input id="mpk" type="number" inputmode="decimal" placeholder="kcal"><input id="mpp" type="number" inputmode="decimal" placeholder="Białko (g)"></div>
-      <div class="row"><input id="mpc2" type="number" inputmode="decimal" placeholder="Węgle (g)"><input id="mpf2" type="number" inputmode="decimal" placeholder="Tłuszcz (g)"></div>
-      <div class="row"><button id="mpsv" style="flex:1">Zapisz produkt</button><button id="mpcn" class="g" hidden>Anuluj</button></div></div>
-  </details>
   <div class="card"><div class="nav" style="margin:0 0 4px"><b>Posiłki</b><button class="g" id="mrst" style="padding:6px 10px;font-size:14px">✕ Reset dnia</button></div><div id="mlist"></div></div>
   <details class="card"><summary>🎯 Cele dzienne</summary>
     <div class="it"><span>Kalorie (kcal)</span><input id="goal" type="number" inputmode="numeric" style="width:90px;margin:0"></div>
@@ -295,6 +300,10 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 
     <div class="it"><span>Cele</span><span class="mut">›</span></div>
     <div class="it" style="border:0"><span>Dane i kopia zapasowa</span><span class="mut">›</span></div>
+  </div>
+  <div class="card"><b>Wyszukiwarka produktów</b>
+    <label class="swr"><span>Znaczniki przy nazwach<small>⭐ moje produkty, • wbudowane, „orientacyjnie”</small></span><input type="checkbox" id="swl" class="sw"></label>
+    <label class="swr"><span>Wbudowana lista produktów<small>ok. 250 popularnych produktów w podpowiedziach</small></span><input type="checkbox" id="swg" class="sw"></label>
   </div>
   <div class="card"><b>Aplikacja</b>
     <div class="mut" style="font-size:13px;margin:4px 0 10px">Jeśli po aktualizacji nie widzisz zmian, nie musisz usuwać apki — odśwież ją tutaj. Twoje dane zostają.</div>
@@ -436,19 +445,19 @@ function norm(p){
   return {product_name:sx(p.product_name),brands:sx(p.brands),nutriments:n}
 }
 
-var GEN=[["Pierś z kurczaka, surowa",110,23,0,1.2],["Pierś z kurczaka, pieczona",165,31,0,3.6],["Udo z kurczaka ze skórą",210,17,0,16],["Pierś z indyka",105,24,0,1],["Wołowina mielona",250,17,0,20],["Schab wieprzowy",140,21,0,6],["Szynka drobiowa",100,17,1,3],["Łosoś",208,20,0,13],["Dorsz",82,18,0,0.7],["Tuńczyk w wodzie",110,25,0,1],["Jajko kurze",140,12.5,0.6,10],["Ryż biały, suchy",350,7,78,0.6],["Ryż biały, gotowany",130,2.7,28,0.3],["Makaron, suchy",360,12.5,72,1.5],["Kasza gryczana, sucha",340,12,68,3],["Płatki owsiane",370,13,60,7],["Chleb pszenny",260,8,50,3],["Chleb żytni razowy",220,6,43,1.5],["Ziemniaki",77,2,17,0.1],["Batat",86,1.6,20,0.1],["Banan",89,1.1,23,0.3],["Jabłko",52,0.3,14,0.2],["Pomidor",18,0.9,3.9,0.2],["Ogórek",15,0.7,3.6,0.1],["Brokuł",34,2.8,7,0.4],["Marchew",41,0.9,10,0.2],["Cebula",40,1.1,9,0.1],["Awokado",160,2,9,15],["Mleko 2%",50,3.4,4.8,2],["Jogurt naturalny",61,3.5,4.7,3.2],["Twaróg półtłusty",133,18,3.5,4.5],["Skyr naturalny",63,11,4,0.2],["Ser żółty",350,25,0,28],["Mozzarella",250,18,2,19],["Masło",740,0.7,0.6,82],["Oliwa z oliwek",884,0,0,100],["Orzechy włoskie",654,15,14,65],["Migdały",579,21,22,50],["Masło orzechowe",600,25,15,50],["Miód",304,0.3,82,0],["Czekolada mleczna",535,7.5,59,30],["Płatki kukurydziane",375,7,84,1],["Tofu",76,8,2,4.8],["Soczewica, gotowana",116,9,20,0.4],["Ciecierzyca, gotowana",164,9,27,2.6],["Mąka pszenna",340,10,73,1],["Cukier",400,0,100,0]];
+var GEN=[["Pierś z kurczaka, surowa",110,23,0,1.2],["Pierś z kurczaka, pieczona/gotowana",165,31,0,3.6],["Pierś z kurczaka w panierce, smażona",250,20,12,13],["Udo z kurczaka ze skórą, surowe",210,17,0,16],["Udo z kurczaka bez skóry, pieczone",177,24,0,8.5],["Skrzydełka z kurczaka, pieczone",290,27,0,20],["Wątróbka drobiowa",119,17,0.7,4.8],["Indyk, pierś surowa",105,24,0,1],["Indyk, udo",140,19,0,7],["Kaczka, pierś ze skórą",200,19,0,14],["Wołowina mielona 10% tłuszczu",176,20,0,10],["Wołowina mielona 20% tłuszczu",250,17,0,20],["Polędwica wołowa",135,21,0,5],["Antrykot wołowy",230,19,0,17],["Rostbef",170,22,0,9],["Schab wieprzowy",140,21,0,6],["Karkówka wieprzowa",260,17,0,21],["Polędwiczka wieprzowa",120,21,0,3.5],["Mięso mielone wieprzowe",260,17,0,21],["Boczek wędzony",450,13,0,43],["Szynka wieprzowa",110,19,1,3.5],["Szynka drobiowa",100,17,1,3],["Szynka konserwowa",120,16,2,5],["Kiełbasa śląska",300,14,1,27],["Kiełbasa krakowska sucha",340,25,1,26],["Parówki wieprzowe",290,11,3,26],["Parówki drobiowe",220,12,5,17],["Kabanosy",450,27,2,37],["Pasztet drobiowy",200,13,5,14],["Szynka parmeńska",240,26,0,15],["Salami",420,22,1,36],["Łosoś, surowy",208,20,0,13],["Łosoś wędzony",180,25,0,8],["Dorsz, filet",82,18,0,0.7],["Mintaj, filet",80,17,0,1],["Pstrąg",140,20,0,6],["Makrela, filet",205,19,0,14],["Makrela wędzona",300,20,0,24],["Śledź w oleju",250,14,2,21],["Śledź solony",215,18,0,16],["Tuńczyk w wodzie, konserwa",110,25,0,1],["Tuńczyk w oleju, konserwa",200,26,0,10],["Sardynki w oleju",210,24,0,12],["Krewetki",99,24,0.2,0.3],["Paluszki rybne",230,11,21,11],["Jajko kurze (jajka), całe",143,12.6,0.7,9.5],["Jajko kurze, białko",52,11,0.7,0.2],["Jajko kurze, żółtko",322,16,3.6,27],["Jajecznica na maśle",200,12,1,16],["Jajko gotowane na twardo",155,13,1.1,11],["Mleko 0,5%",37,3.4,4.9,0.5],["Mleko 1,5%",46,3.4,4.9,1.5],["Mleko 2%",50,3.4,4.8,2],["Mleko 3,2%",60,3.2,4.8,3.2],["Mleko roślinne owsiane",45,1,8,1.5],["Mleko sojowe",40,3.3,2,1.8],["Mleko migdałowe",24,0.9,1,1.8],["Jogurt naturalny",61,3.5,4.7,3.2],["Jogurt grecki",120,5.5,4,9],["Jogurt grecki 0%",57,10,4,0.2],["Skyr naturalny",63,11,4,0.2],["Kefir",48,3.4,4.7,1.5],["Maślanka",40,3.3,4.7,0.5],["Twaróg chudy",99,18,3.5,0.5],["Twaróg półtłusty",133,18,3.5,4.5],["Twaróg tłusty",160,17,3.5,9],["Serek wiejski",98,11,3.5,4.3],["Serek homogenizowany waniliowy",120,6,15,4],["Serek śmietankowy",250,6,4,24],["Śmietana 18%",180,2.7,3.6,18],["Śmietana 30%",290,2.2,3,30],["Ser żółty gouda",356,25,2,27],["Ser edamski",320,26,1,24],["Ser mozzarella",250,18,2,19],["Mozzarella light",170,20,2,9],["Ser feta",265,14,4,21],["Ser pleśniowy",350,21,2,29],["Parmezan",400,36,0,28],["Ser topiony",260,13,8,19],["Masło",740,0.7,0.6,82],["Margaryna",720,0.2,0.5,80],["Smalec",900,0,0,100],["Oliwa z oliwek",884,0,0,100],["Olej rzepakowy",884,0,0,100],["Olej kokosowy",862,0,0,100],["Chleb pszenny",260,8,50,3],["Chleb żytni razowy",220,6,43,1.5],["Chleb graham",240,8,45,2.5],["Chleb tostowy",265,8,49,3.5],["Bułka pszenna",285,9,56,2],["Bułka kajzerka",290,9,56,2.5],["Bagietka",270,9,55,1.5],["Wafle ryżowe",385,8,80,3],["Chrupki kukurydziane",380,7,78,4],["Płatki owsiane",370,13,60,7],["Płatki owsiane błyskawiczne",375,13,62,7],["Płatki kukurydziane",375,7,84,1],["Musli",370,9,62,8],["Granola",450,10,60,18],["Płatki jaglane",355,11,70,3],["Ryż biały, suchy",350,7,78,0.6],["Ryż biały, gotowany",130,2.7,28,0.3],["Ryż brązowy, suchy",350,7.5,75,2.7],["Ryż brązowy, gotowany",123,2.7,26,1],["Ryż jaśminowy, suchy",350,7,78,0.6],["Makaron pszenny, suchy",360,12.5,72,1.5],["Makaron pszenny, gotowany",158,5.8,31,0.9],["Makaron pełnoziarnisty, suchy",350,13,66,2.5],["Makaron ryżowy, suchy",360,6,80,0.6],["Kasza gryczana, sucha",340,12,68,3],["Kasza gryczana, gotowana",92,3.4,19.9,0.6],["Kasza jaglana, sucha",365,11,73,4],["Kasza jęczmienna, sucha",350,10,73,1.5],["Kasza manna, sucha",350,10,73,1],["Kasza kuskus, sucha",360,13,73,1.5],["Kasza kuskus, gotowana",112,3.8,23,0.2],["Quinoa, sucha",368,14,64,6],["Quinoa, gotowana",120,4.4,21,1.9],["Mąka pszenna",340,10,73,1],["Mąka żytnia",330,9,70,1.5],["Mąka owsiana",390,13,65,7],["Ziemniaki, surowe",77,2,17,0.1],["Ziemniaki, gotowane",86,1.7,20,0.1],["Frytki, smażone",310,3.5,41,15],["Frytki, pieczone",180,3,30,6],["Batat",86,1.6,20,0.1],["Kukurydza konserwowa",80,2.5,15,1],["Brokuł",34,2.8,7,0.4],["Kalafior",25,1.9,5,0.3],["Marchew",41,0.9,10,0.2],["Pomidor",18,0.9,3.9,0.2],["Pomidory z puszki",22,1.2,4,0.2],["Przecier pomidorowy",40,1.8,8,0.3],["Ogórek",15,0.7,3.6,0.1],["Ogórek kiszony",12,0.6,2.3,0.2],["Papryka czerwona",31,1,6,0.3],["Cebula",40,1.1,9,0.1],["Czosnek",149,6.4,33,0.5],["Szpinak",23,2.9,3.6,0.4],["Sałata lodowa",14,0.9,3,0.1],["Rukola",25,2.6,3.7,0.7],["Kapusta biała",25,1.3,6,0.1],["Kapusta kiszona",19,0.9,4.3,0.1],["Buraki gotowane",44,1.7,10,0.2],["Cukinia",17,1.2,3.1,0.3],["Bakłażan",25,1,6,0.2],["Pieczarki",22,3.1,3.3,0.3],["Fasolka szparagowa",31,1.8,7,0.2],["Groszek zielony",81,5.4,14,0.4],["Dynia",26,1,6.5,0.1],["Seler",16,0.7,3,0.2],["Awokado",160,2,9,15],["Oliwki zielone",145,1,4,15],["Banan",89,1.1,23,0.3],["Jabłko",52,0.3,14,0.2],["Gruszka",57,0.4,15,0.1],["Pomarańcza",47,0.9,12,0.1],["Mandarynka",53,0.8,13,0.3],["Cytryna",29,1.1,9,0.3],["Grejpfrut",42,0.8,11,0.1],["Truskawki",32,0.7,7.7,0.3],["Maliny",52,1.2,12,0.7],["Borówki",57,0.7,14,0.3],["Winogrona",69,0.7,18,0.2],["Arbuz",30,0.6,7.6,0.2],["Melon",34,0.8,8,0.2],["Ananas",50,0.5,13,0.1],["Kiwi",61,1.1,15,0.5],["Mango",60,0.8,15,0.4],["Brzoskwinia",39,0.9,10,0.3],["Śliwki",46,0.7,11,0.3],["Wiśnie",50,1,12,0.3],["Daktyle suszone",282,2.5,75,0.4],["Rodzynki",299,3,79,0.5],["Morele suszone",241,3.4,63,0.5],["Orzechy włoskie",654,15,14,65],["Migdały",579,21,22,50],["Orzechy laskowe",628,15,17,61],["Orzechy nerkowca",553,18,30,44],["Orzechy ziemne",567,26,16,49],["Pistacje",560,20,28,45],["Masło orzechowe",600,25,15,50],["Nutella",539,6.3,57.5,30.9],["Pestki dyni",559,30,11,49],["Pestki słonecznika",584,21,20,51],["Siemię lniane",534,18,29,42],["Chia, nasiona",486,17,42,31],["Sezam",573,18,23,50],["Fasola biała, gotowana",110,7.5,20,0.5],["Fasola czerwona, gotowana",127,8.7,23,0.5],["Fasola z puszki w sosie",90,5,14,1.5],["Soczewica czerwona, sucha",350,25,60,1.5],["Soczewica, gotowana",116,9,20,0.4],["Ciecierzyca, gotowana",164,9,27,2.6],["Hummus",230,8,14,16],["Tofu naturalne",76,8,2,4.8],["Tempeh",193,19,9,11],["Groch, suchy",340,23,60,1.5],["Miód",304,0.3,82,0],["Cukier biały",400,0,100,0],["Dżem owocowy",250,0.4,62,0.1],["Czekolada mleczna",535,7.5,59,30],["Czekolada gorzka 70%",580,8,35,42],["Baton Snickers",488,9,60,24],["Baton Mars",455,4,70,17],["Baton Bounty",470,4.5,56,25],["Wafelek Prince Polo",520,6,60,28],["Ciastka owsiane",450,6,68,17],["Herbatniki",440,8,75,11],["Oreo",480,4.5,70,20],["Lody śmietankowe",207,3.5,24,11],["Chipsy ziemniaczane",536,6.5,53,33],["Paluszki słone",370,10,73,3],["Popcorn",375,12,74,4],["Żelki",340,6.5,77,0.1],["Pizza margherita",250,11,33,8],["Pizza pepperoni",270,12,31,11],["Hamburger",250,13,30,9],["Kebab w picie",220,11,20,11],["Pierogi ruskie",190,6,30,5],["Pierogi z mięsem",210,9,26,8],["Naleśniki",190,6,27,6],["Placki ziemniaczane",230,4,28,12],["Bigos",110,5,5,8],["Zupa pomidorowa",35,1,6,1],["Rosół",20,2,1,0.5],["Barszcz czerwony",25,0.7,5,0.2],["Gołąbki",110,6,9,5],["Kotlet schabowy",260,20,10,15],["Kotlet mielony",230,14,9,15],["Sushi maki",140,4,28,1],["Odżywka białkowa WPC, proszek",390,78,6,6],["Izolat białka, proszek",370,90,2,1],["Gainer, proszek",380,20,65,4],["Kreatyna",0,0,0,0],["Baton proteinowy",360,30,35,12],["Kawa czarna",2,0.1,0,0],["Kawa z mlekiem",25,1.5,2,1],["Herbata bez cukru",1,0,0,0],["Sok pomarańczowy",45,0.7,10,0.2],["Sok jabłkowy",46,0.1,11,0.1],["Coca-Cola",42,0,10.6,0],["Cola zero",0,0,0,0],["Napój energetyczny",45,0,11,0],["Piwo jasne",43,0.4,3.5,0],["Wino czerwone",85,0.1,2.6,0],["Wódka",231,0,0,0],["Ketchup",110,1.2,26,0.1],["Majonez",680,1,3,75],["Musztarda",66,4,6,3],["Sos sojowy",60,8,6,0],["Sos czosnkowy",420,1,6,43],["Pesto",450,5,5,45],["Passata pomidorowa",35,1.5,6,0.2],["Syrop klonowy",260,0,67,0],["Kakao ciemne w proszku",230,20,11,14],["Otręby owsiane",246,17,66,7],["Galaretka z kurczaka",30,5,1,1]];
 var BRN=["Biedronka","Lidl","Danone","Zott","Mlekovita","Piątnica","Łaciate","Sokołów","Krakus","Bakalland","Wasa","Kinder","Coca-Cola","Oreo","Milka","Nutella","Müller","Pilos","Tymbark","Hochland"];
-var SQT=0;
+var SQT=0,LBL=true,GON=true;try{LBL=localStorage.getItem("fit_lbl")!=="0";GON=localStorage.getItem("fit_gen")!=="0"}catch(e){}
 function locMatch(q){
   var t=nz(q).split(/\s+/).filter(Boolean),out=[];if(!t.length)return out;
-  function ok(x){x=nz(x);return t.every(function(w){return x.indexOf(w)>-1})}
+  function ok(x){x=nz(x);return t.every(function(w){var st=w.length>5?w.slice(0,w.length-2):(w.length>3?w.slice(0,w.length-1):w);return x.indexOf(st)>-1})}
   MP.forEach(function(p){if(p.u!="s"&&ok(p.n))out.push({name:p.n,brand:"Moje produkty",k:p.k,p:p.p,c:p.c,f:p.f,tag:"⭐"})});
-  GEN.forEach(function(g){if(ok(g[0]))out.push({name:g[0],brand:"orientacyjnie, na 100 g",k:g[1],p:g[2],c:g[3],f:g[4],tag:"•"})});
+  if(GON)GEN.forEach(function(g){if(ok(g[0]))out.push({name:g[0],brand:"orientacyjnie, na 100 g",k:g[1],p:g[2],c:g[3],f:g[4],tag:"•"})});
   return out;
 }
 function plRenderList(list,label){
   PRL=list;
-  gv("plist").innerHTML=list.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+(p.tag?'<small>'+p.tag+'</small> ':'')+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
+  gv("plist").innerHTML=list.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+(LBL&&p.tag?'<small>'+p.tag+'</small> ':'')+(LBL||!p.tag?esc(p.brand):"")+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
   document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";smsg("");show(PRL[+el.dataset.i])}});
   if(label!==undefined)smsg(label);
 }
@@ -497,7 +506,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.35";
+var APPV="1.0.36";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
@@ -686,6 +695,9 @@ function prof(){
   gv("tstat").innerHTML='<div style="text-align:center;margin-bottom:12px"><div style="font-size:44px;font-weight:700;line-height:1.1">'+(g+r)+'</div><div class="mut">treningów razem</div></div><div class="row"><div class="nb"><b>'+g+'</b><span>Siłownia</span></div><div class="nb"><b>'+r+'</b><span>Bieganie</span></div></div>'
 }
 gv("pa").onclick=function(){PM="all";prof()};
+gv("swl").checked=LBL;gv("swg").checked=GON;
+gv("swl").onchange=function(){LBL=this.checked;try{localStorage.setItem("fit_lbl",LBL?"1":"0")}catch(e){}var q=gv("sq").value.trim();if(q.length>1&&!/^\d+$/.test(q))search(q)};
+gv("swg").onchange=function(){GON=this.checked;try{localStorage.setItem("fit_gen",GON?"1":"0")}catch(e){}var q=gv("sq").value.trim();if(q.length>1&&!/^\d+$/.test(q))search(q)};
 gv("upd").onclick=function(){
   var b=this;b.textContent="Odświeżam…";
   var u=location.pathname,done=function(){location.reload()};
