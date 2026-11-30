@@ -105,6 +105,15 @@ input[type=number]::placeholder{font-weight:400;font-size:15px}
 .it:last-child{border-bottom:0}
 .nb{text-align:center;border-radius:12px;padding:10px 2px}
 .tabs{box-shadow:0 -6px 24px rgba(0,0,0,.1);border-top-color:transparent}
+/* --- płynność --- */
+*{-webkit-tap-highlight-color:transparent}
+button,.tab,.d{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab{transition:color .2s ease}
+.tab span{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s,filter .2s}
+.tab.on span{transform:translateY(-2px) scale(1.15)}
+.seg button{transition:background .2s ease,color .2s ease}
+#v-train,#v-macro,#v-prof,#v-set{will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -169,7 +178,6 @@ input[type=number]::placeholder{font-weight:400;font-size:15px}
     <div class="it" style="border:0"><span>Dane i kopia zapasowa</span><span class="mut">›</span></div>
   </div>
   <div class="mut" style="text-align:center">Wkrótce więcej opcji</div>
-  <div class="mut" id="dbg" style="text-align:center;margin-top:14px;font-size:12px"></div>
 </div>
 <div id="ov" class="ov">
   <button id="ovx" class="ovx" aria-label="Zamknij">✕</button>
@@ -289,21 +297,29 @@ function applyTh(){
 }
 [["a","auto"],["l","light"],["d","dark"]].forEach(function(x){gv("th-"+x[0]).onclick=function(){TH=x[1];try{localStorage.setItem("fit_th",TH)}catch(e){}applyTh()}});
 applyTh();
-var VER="v7",CUR="train",TO=["train","macro","prof","set"],sx=0,sy=0,lx=0,ly=0,st=0,ss=false;
-function dbg(t){var d=gv("dbg");if(d)d.textContent=VER+" · "+t}
-document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;st=Date.now();ss=!(e.target&&e.target.closest&&e.target.closest("input,select,textarea"))},{passive:true});
-document.addEventListener("touchmove",function(e){var t=e.touches[0];lx=t.clientX;ly=t.clientY},{passive:true});
-function endSwipe(x,y,tag){
-  var dx=x-sx,dy=y-sy;dbg(tag+" dx "+Math.round(dx)+" dy "+Math.round(dy));
-  if(!ss||gv("ov").classList.contains("on"))return;
-  if(sx<24||sx>window.innerWidth-24)return;
-  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-st>900)return;
-  var i=TO.indexOf(CUR)+(dx<0?1:-1);if(i<0||i>=TO.length)return;
-  tab(TO[i]);var v=gv("v-"+TO[i]);v.classList.add(dx<0?"fromR":"fromL");setTimeout(function(){v.classList.remove("fromR","fromL")},400);
+var CUR="train",TO=["train","macro","prof","set"],sx=0,sy=0,lx=0,ly=0,st=0,ss=false;
+function resetView(){var v=gv("v-"+CUR);v.style.transition="transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease";v.style.transform="";v.style.opacity="";setTimeout(function(){v.style.transition=""},340)}
+function dragView(dx,dy){
+  if(!ss||gv("ov").classList.contains("on")||sx<24||sx>window.innerWidth-24)return;
+  if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  var i=TO.indexOf(CUR)+(dx<0?1:-1),k=(i<0||i>=TO.length)?0.15:0.45,v=gv("v-"+CUR);
+  v.style.transition="none";v.style.transform="translateX("+(dx*k)+"px)";v.style.opacity=String(Math.max(.35,1-Math.abs(dx)/500));
 }
-document.addEventListener("touchend",function(e){var t=e.changedTouches[0];endSwipe(t.clientX,t.clientY,"end")},{passive:true});
-document.addEventListener("touchcancel",function(){endSwipe(lx,ly,"cancel")},{passive:true});
-dbg("gotowe");
+document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;st=Date.now();ss=!(e.target&&e.target.closest&&e.target.closest("input,select,textarea"))},{passive:true});
+document.addEventListener("touchmove",function(e){var t=e.touches[0];lx=t.clientX;ly=t.clientY;dragView(lx-sx,ly-sy)},{passive:true});
+function endSwipe(x,y){
+  var dx=x-sx,dy=y-sy,v=gv("v-"+CUR);
+  var ok=ss&&!gv("ov").classList.contains("on")&&sx>=24&&sx<=window.innerWidth-24&&Math.abs(dx)>=60&&Math.abs(dx)>=Math.abs(dy)*1.5&&Date.now()-st<=1500;
+  var i=TO.indexOf(CUR)+(dx<0?1:-1);
+  if(ok&&i>=0&&i<TO.length){
+    v.style.transition="";v.style.transform="";v.style.opacity="";
+    tab(TO[i]);var n=gv("v-"+TO[i]);n.classList.add(dx<0?"fromR":"fromL");setTimeout(function(){n.classList.remove("fromR","fromL")},400);
+    return;
+  }
+  if(v.style.transform)resetView();
+}
+document.addEventListener("touchend",function(e){var t=e.changedTouches[0];endSwipe(t.clientX,t.clientY)},{passive:true});
+document.addEventListener("touchcancel",function(){endSwipe(lx,ly)},{passive:true});
 var PM="all";
 try{var w0=localStorage.getItem("fit_w");if(w0)gv("kg").value=w0}catch(e){}
 gv("kg").onchange=function(){try{localStorage.setItem("fit_w",this.value)}catch(e){}};
