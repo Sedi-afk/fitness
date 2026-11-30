@@ -188,6 +188,7 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .wkr.td .wkd{background:var(--ac);color:#fff}
 .wkr input{margin:0;border:0;background:transparent;padding:6px 4px;font-size:15px;box-shadow:none!important}
 .wkr input::placeholder{color:var(--bd)}
+.wkg{width:28px;height:28px;padding:0!important;border-radius:8px!important;background:rgba(37,99,235,.12)!important;color:var(--ac)!important;font-size:20px;line-height:26px;flex:none;text-align:center}
 </style>
 </head>
 <body>
@@ -431,11 +432,20 @@ function shPick(i,g){
   gv("shq").oninput=list;list();
 }
 var WK=["","","","","","",""];try{var w0=JSON.parse(localStorage.getItem("fit_wk")||"null");if(w0&&w0.length==7)WK=w0}catch(e){}
+function wkPl(t){
+  var x=nz(t||"").trim();if(!x)return -1;
+  for(var i=0;i<PL.length;i++)if(nz(PL[i].n).trim()==x)return i;
+  for(i=0;i<PL.length;i++){var n=nz(PL[i].n).trim();if(n&&x.indexOf(n)>-1)return i}
+  return -1;
+}
 function wkRender(){
   var td=(new Date().getDay()+6)%7,N=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
-  gv("wk").innerHTML=N.map(function(d,i){return '<div class="wkr'+(i==td?' td':'')+'"><div class="wkd">'+d+'</div><input list="wkl" data-i="'+i+'" value="'+esc(WK[i])+'" placeholder="Odpoczynek" maxlength="40" autocomplete="off"></div>'}).join("");
+  gv("wk").innerHTML=N.map(function(d,i){return '<div class="wkr'+(i==td?' td':'')+'"><div class="wkd">'+d+'</div><input list="wkl" data-i="'+i+'" value="'+esc(WK[i])+'" placeholder="Odpoczynek" maxlength="40" autocomplete="off">'+(wkPl(WK[i])>-1?'<button class="wkg" data-p="'+wkPl(WK[i])+'" aria-label="Przejdź do treningu">›</button>':'')+'</div>'}).join("");
   gv("wkl").innerHTML=PL.map(function(p){return '<option value="'+esc(p.n)+'">'}).join("");
-  gv("wk").querySelectorAll("input").forEach(function(inp){inp.onchange=function(){WK[+inp.dataset.i]=inp.value.trim();try{localStorage.setItem("fit_wk",JSON.stringify(WK))}catch(e){}}});
+  gv("wk").querySelectorAll("input").forEach(function(inp){inp.onchange=function(){WK[+inp.dataset.i]=inp.value.trim();try{localStorage.setItem("fit_wk",JSON.stringify(WK))}catch(e){}wkRender()}});
+  gv("wk").querySelectorAll(".wkg").forEach(function(b){b.onclick=function(){
+    var d=gv("plc").querySelectorAll("details")[+b.dataset.p];if(!d)return;
+    d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
 }
 function plRender(){
   var c=gv("plc");if(!c)return;
