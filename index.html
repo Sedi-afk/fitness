@@ -420,8 +420,8 @@ function render(T,P){
  if(T.cb){o+='<line class="an-c" x1="'+f(q.wr[0])+'" y1="'+f(q.wr[1])+'" x2="'+T.cb[0]+'" y2="'+T.cb[1]+'"/><circle class="an-p2" cx="'+T.cb[0]+'" cy="'+T.cb[1]+'" r="3"/>'}
  if(q.kn2){o+='<polyline class="an-f an-far" points="'+pl([q.hip,q.kn2,q.an2,q.toe2])+'"/>'}
  o+='<polyline class="an-f" points="'+pl([q.toe,q.an,q.kn,q.hip,q.neck])+'"/>';
- o+='<circle class="an-h" cx="'+f(q.head[0])+'" cy="'+f(q.head[1])+'" r="7"/>';
  if(!T.noarm){var ap2=pl([q.neck,q.el,q.wr]);o+='<polyline class="an-g" points="'+ap2+'"/><polyline class="an-f" points="'+ap2+'"/>'}
+ o+='<circle class="an-h" cx="'+f(q.head[0])+'" cy="'+f(q.head[1])+'" r="7"/>';
  var ld=T.ld,lp=q.wr;
  if(T.ldat==="neck")lp=q.neck;
  if(ld==="bb")o+='<circle class="an-w" cx="'+f(lp[0])+'" cy="'+f(lp[1])+'" r="'+(T.lr||9)+'"/>';
@@ -497,9 +497,9 @@ T.crow={floor:134,ld:null,cb:[175,112],props:[["pf"],["l",30,134,30,128]],
 T.pull={props:[["l",60,111,92,111],["l",70,111,66,62]],cb:[104,4],
  A:{ah:[85,108],th:5,sh:-90,to:95,w:[96,34],es:1},
  B:{ah:[85,108],th:5,sh:-90,to:95,w:[100,70],es:1}};
-T.pullup={floor:0,props:[["l",78,16,122,16]],
- A:{ah:[100,92],to:90,th:-80,sh:-140,w:[100,18],es:-1},
- B:{ah:[100,64],to:90,th:-80,sh:-140,w:[100,18],es:-1}};
+T.pullup={floor:0,props:[["l",90,16,134,16]],
+ A:{ah:[100,92],to:90,th:-80,sh:-140,w:[100,18],es:1},
+ B:{ah:[100,74],to:90,th:-80,sh:-140,w:[100,18],es:1}};
 T.sapull={cb:[140,6],A:{to:84,ua:50,fa:50},B:{to:84,ua:-70,fa:-70}};
 T.face={cb:[172,44],A:{ua:360,fa:360},B:{ua:180,fa:15}};
 T.upr={ld:"bb",lr:6,A:{ua:270,fa:270},B:{ua:390,fa:240}};
@@ -519,10 +519,10 @@ T.crunch={ap:[132,134],
 T.situp={ap:[132,134],
  A:{hp:[104,126],to:180,ua:135,fa:300},B:{hp:[104,126],to:95,ua:135,fa:300}};
 T.llr={A:{ah:[100,126],to:180,th:8,sh:8,ua:0,fa:0},B:{ah:[100,126],to:180,th:90,sh:90,ua:0,fa:0}};
-T.hlr={floor:0,props:[["l",78,16,122,16]],
- A:{ah:[100,90],to:90,th:-90,sh:-90,w:[100,16],es:-1},B:{ah:[100,90],to:90,th:2,sh:2,w:[100,16],es:-1}};
-T.hkr={floor:0,props:[["l",78,16,122,16]],
- A:{ah:[100,90],to:90,th:-90,sh:-90,w:[100,16],es:-1},B:{ah:[100,90],to:90,th:15,sh:-95,w:[100,16],es:-1}};
+T.hlr={floor:0,props:[["l",90,16,134,16]],
+ A:{ah:[100,90],to:90,th:-90,sh:-90,w:[111,16],es:-1},B:{ah:[100,90],to:90,th:2,sh:2,w:[111,16],es:-1}};
+T.hkr={floor:0,props:[["l",90,16,134,16]],
+ A:{ah:[100,90],to:90,th:-90,sh:-90,w:[111,16],es:-1},B:{ah:[100,90],to:90,th:15,sh:-95,w:[111,16],es:-1}};
 T.climb={ap:[32,127],
  A:{an:[32,127],a2:[82,121],hp:[84,107],to:22,ft:-40,ft2:-40,w:[116,134],es:1},
  B:{an:[82,121],a2:[32,127],hp:[84,107],to:22,ft:-40,ft2:-40,w:[116,134],es:1}};
@@ -566,13 +566,12 @@ var MAP={
 "Kettlebell Swing":["swing"],
 "Standing Calf Raise":["calf"],"Single-Leg Calf Raise":["calf"],"Smith Machine Calf Raise":["calf"],"Dumbbell Calf Raise":["calfdb"],
 "Leg Extension":["legext"],"Seated Leg Curl":["legcurl"],
-"Leg Press":["legpress"],
 "Glute Bridge":["bridge"],"Barbell Hip Thrust":["thrust"],
 "Crunch":["crunch"],"Sit-Up":["situp"],
 "Lying Leg Raise":["llr"],"Hanging Leg Raise":["hlr"],"Hanging Knee Raise":["hkr"],
 "Mountain Climbers":["climb"],
 "Steady-State Run":["run"],"Running Intervals":["run"],"Sprints":["run"],"Hill Running":["run"],
-"Brisk Walking":["walk"],"Jump Rope":["hop"]
+"Brisk Walking":["walk"]
 };
 
 
