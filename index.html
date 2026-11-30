@@ -191,6 +191,7 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .wkg::before{content:"";width:7px;height:7px;border-top:2px solid var(--ac);border-right:2px solid var(--ac);transform:rotate(45deg);margin-left:-2px}
 .wkt{background:var(--bg)!important;color:var(--mut)!important;padding:5px 11px!important;font-size:12px;font-weight:600;border-radius:20px!important}
 .wkx{width:26px;height:26px;padding:0!important;background:transparent!important;color:var(--mut)!important;font-size:14px;flex:none;line-height:26px}
+.rstb{background:rgba(220,38,38,.1)!important;color:#dc2626!important}
 </style>
 </head>
 <body>
@@ -262,6 +263,11 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 
     <div class="it"><span>Cele</span><span class="mut">›</span></div>
     <div class="it" style="border:0"><span>Dane i kopia zapasowa</span><span class="mut">›</span></div>
+  </div>
+  <div class="card"><b>Aplikacja</b>
+    <div class="mut" style="font-size:13px;margin:4px 0 10px">Jeśli po aktualizacji nie widzisz zmian, nie musisz usuwać apki — odśwież ją tutaj. Twoje dane zostają.</div>
+    <button id="upd" style="width:100%">🔄 Pobierz najnowszą wersję</button>
+    <button id="rst" class="rstb" style="width:100%;margin-top:10px">🗑️ Resetuj wszystkie dane</button>
   </div>
   <div class="mut" style="text-align:center">Wkrótce więcej opcji</div>
 </div>
@@ -545,6 +551,13 @@ function prof(){
   gv("tstat").innerHTML='<div style="text-align:center;margin-bottom:12px"><div style="font-size:44px;font-weight:700;line-height:1.1">'+(g+r)+'</div><div class="mut">treningów razem</div></div><div class="row"><div class="nb"><b>'+g+'</b><span>Siłownia</span></div><div class="nb"><b>'+r+'</b><span>Bieganie</span></div></div>'
 }
 gv("pa").onclick=function(){PM="all";prof()};
+gv("upd").onclick=function(){this.textContent="Odświeżam…";location.replace(location.pathname+"?v="+Date.now())};
+gv("rst").onclick=function(){
+  if(!confirm("Na pewno usunąć WSZYSTKIE dane (kalendarz, jedzenie, wagę, treningi, plan tygodnia)? Tego nie da się cofnąć."))return;
+  if(!confirm("Ostatnie pytanie: zresetować aplikację do stanu początkowego?"))return;
+  try{Object.keys(localStorage).filter(function(k){return k.indexOf("fit")==0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+  location.replace(location.pathname+"?v="+Date.now());
+};
 gv("pladd").onclick=function(){var v=gv("pln").value.trim();if(!v)return;PL.push({n:v,e:[]});plSave();gv("pln").value="";plRender()};
 plRender();wkRender();
 gv("pm").onclick=function(){PM="m";prof()};
