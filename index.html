@@ -69,6 +69,9 @@ body{padding-bottom:90px}
 summary{cursor:pointer;font-weight:700;list-style:none}
 summary::-webkit-details-marker{display:none}
 details[open]>summary{margin-bottom:6px}
+.seg{display:flex;background:var(--bd);border-radius:10px;padding:2px}
+.seg button{background:none;color:var(--mut);padding:6px 10px;font-size:13px;border-radius:8px}
+.seg button.on{background:var(--card);color:var(--tx);font-weight:600}
 #v-train,#v-macro,#v-prof,#v-set{animation:fi .28s ease}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #prod:not([hidden]){animation:fi .35s ease}
@@ -125,7 +128,11 @@ details[open]>summary{margin-bottom:6px}
   </details>
 </div>
 <div id="v-prof" hidden>
-  <div class="card empty"><div class="big">👤</div><b>Profil</b><div class="mut" style="margin-top:6px">Tutaj dodamy Twoje dane, cele i postępy.</div></div>
+  <div class="card"><b>Waga</b>
+    <div class="row" style="align-items:center;margin-top:6px"><input id="kg" type="number" inputmode="decimal" placeholder="np. 78.5"><span class="mut">kg</span></div></div>
+  <div class="card"><div class="nav" style="margin:0 0 12px"><b>Treningi</b>
+    <div class="seg"><button id="pa" class="on">Zawsze</button><button id="pm">Ten miesiąc</button></div></div>
+    <div id="tstat"></div></div>
 </div>
 <div id="v-set" hidden>
   <div class="card">
@@ -244,7 +251,18 @@ gv("padd").onclick=function(){
   (S[sel]=S[sel]||[]).push(en);save();cal();day();mac();
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
-function tab(n){["train","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac()}
+var PM="all";
+try{var w0=localStorage.getItem("fit_w");if(w0)gv("kg").value=w0}catch(e){}
+gv("kg").onchange=function(){try{localStorage.setItem("fit_w",this.value)}catch(e){}};
+function prof(){
+  var now=iso(new Date()).slice(0,7),g=0,r=0;
+  Object.keys(S).forEach(function(k){if(PM=="m"&&k.slice(0,7)!=now)return;(S[k]||[]).forEach(function(e){if(e.t=="gym")g++;else if(e.t=="run")r++})});
+  gv("pa").classList.toggle("on",PM=="all");gv("pm").classList.toggle("on",PM=="m");
+  gv("tstat").innerHTML='<div style="text-align:center;margin-bottom:12px"><div style="font-size:44px;font-weight:700;line-height:1.1">'+(g+r)+'</div><div class="mut">treningów razem</div></div><div class="row"><div class="nb"><b>'+g+'</b><span>Siłownia</span></div><div class="nb"><b>'+r+'</b><span>Bieganie</span></div></div>'
+}
+gv("pa").onclick=function(){PM="all";prof()};
+gv("pm").onclick=function(){PM="m";prof()};
+function tab(n){["train","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac();if(n=="prof")prof()}
 ["train","macro","prof","set"].forEach(function(k){document.getElementById("t-"+k).onclick=function(){tab(k)}});
 tab("train");
 var MN=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
