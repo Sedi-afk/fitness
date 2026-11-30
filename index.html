@@ -389,17 +389,29 @@ function shOpen(n){
   document.querySelectorAll("#shb .pli").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.i],k=p.e.indexOf(n);if(k>-1)p.e.splice(k,1);else p.e.push(n);plSave();shOpen(n);plRender()}});
   gv("sha").onclick=function(){var v=gv("shn").value.trim();if(!v)return;PL.push({n:v,e:[n]});plSave();shOpen(n);plRender()};
 }
-function shPick(i){
+function shPick(i,g){
   var p=PL[i];if(!p)return;
-  gv("shb").innerHTML='<div class="nav" style="margin:0 0 4px"><b>'+esc(p.n)+'</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="font-size:13px;margin-bottom:8px">Wybierz ćwiczenia do tego treningu</div><input id="shq" placeholder="🔎 Szukaj ćwiczenia" style="margin:0"><div class="pick" id="shl"></div>';
+  if(g===undefined)g=null;
+  gv("shb").innerHTML='<div class="nav" style="margin:0 0 4px"><b>'+esc(p.n)+'</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="font-size:13px;margin-bottom:8px">Wybierz ćwiczenia do tego treningu</div><input id="shq" placeholder="🔎 Szukaj ćwiczenia" style="margin:0"><div id="shg"></div><div class="pick" id="shl"></div>';
   gv("sh").classList.add("on");
   gv("shx").onclick=function(){shClose();plRender();exRender()};
   function list(){
-    var q=nz(gv("shq").value.trim()),h="";
+    var q=nz(gv("shq").value.trim()),h="",gh="";
+    if(!q&&g===null){
+      gv("shl").innerHTML="";
+      gv("shg").innerHTML='<div class="gt" style="margin-top:10px">'+GR.map(function(x){
+        var tot=0,sel=0;EX.forEach(function(e){if(e[0]==x){tot++;if(p.e.indexOf(e[1])>-1)sel++}});
+        return '<button class="card gtile" data-g="'+esc(x)+'" style="padding:12px!important"><i style="width:34px;height:34px;font-size:20px">'+(GI[x]||"💪")+'</i><b style="font-size:15px">'+esc(x)+'</b><span>'+(sel?sel+' wybrano · ':'')+tot+' ćwiczeń</span></button>'}).join("")+'</div>';
+      gv("shg").querySelectorAll(".gtile").forEach(function(b){b.onclick=function(){shPick(i,b.dataset.g)}});
+      return;
+    }
+    if(!q&&g!==null)gh='<div class="exnav" style="margin:10px 0 0"><button class="g" id="shb2">‹ Grupy</button><b style="font-size:16px">'+esc(g)+'</b></div>';
+    gv("shg").innerHTML=gh;
+    var bb=gv("shb2");if(bb)bb.onclick=function(){shPick(i,null)};
     EX.forEach(function(e){
-      if(q&&nz(e[1]+" "+e[2]+" "+e[0]).indexOf(q)<0)return;
+      if(q?nz(e[1]+" "+e[2]+" "+e[0]).indexOf(q)<0:e[0]!=g)return;
       var on=p.e.indexOf(e[1])>-1;
-      h+='<button class="pli'+(on?' on':'')+'" data-n="'+esc(e[1])+'"><span class="ck">'+(on?'✓':'')+'</span><span>'+esc(e[1])+'</span><small>'+esc(e[0])+'</small></button>';
+      h+='<button class="pli'+(on?' on':'')+'" data-n="'+esc(e[1])+'"><span class="ck">'+(on?'✓':'')+'</span><span>'+esc(e[1])+'</span>'+(q?'<small>'+esc(e[0])+'</small>':'')+'</button>';
     });
     gv("shl").innerHTML=h||'<div class="mut" style="padding:10px">Nic nie znaleziono.</div>';
     gv("shl").querySelectorAll(".pli").forEach(function(b){b.onclick=function(){
