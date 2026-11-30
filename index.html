@@ -188,7 +188,8 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .wkr.td .wkd{background:var(--ac);color:#fff}
 .wkr input{margin:0;border:0;background:transparent;padding:6px 4px;font-size:15px;box-shadow:none!important}
 .wkr input::placeholder{color:var(--bd)}
-.wkg{width:28px;height:28px;padding:0!important;border-radius:8px!important;background:rgba(37,99,235,.12)!important;color:var(--ac)!important;font-size:20px;line-height:26px;flex:none;text-align:center}
+.wkg{width:28px;height:28px;padding:0!important;border-radius:8px!important;background:rgba(37,99,235,.12)!important;flex:none;display:flex;align-items:center;justify-content:center}
+.wkg::before{content:"";width:7px;height:7px;border-top:2px solid var(--ac);border-right:2px solid var(--ac);transform:rotate(45deg);margin-left:-2px}
 </style>
 </head>
 <body>
@@ -440,7 +441,7 @@ function wkPl(t){
 }
 function wkRender(){
   var td=(new Date().getDay()+6)%7,N=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
-  gv("wk").innerHTML=N.map(function(d,i){return '<div class="wkr'+(i==td?' td':'')+'"><div class="wkd">'+d+'</div><input list="wkl" data-i="'+i+'" value="'+esc(WK[i])+'" placeholder="Odpoczynek" maxlength="40" autocomplete="off">'+(wkPl(WK[i])>-1?'<button class="wkg" data-p="'+wkPl(WK[i])+'" aria-label="Przejdź do treningu">›</button>':'')+'</div>'}).join("");
+  gv("wk").innerHTML=N.map(function(d,i){return '<div class="wkr'+(i==td?' td':'')+'"><div class="wkd">'+d+'</div><input list="wkl" data-i="'+i+'" value="'+esc(WK[i])+'" placeholder="Odpoczynek" maxlength="40" autocomplete="off">'+(wkPl(WK[i])>-1?'<button class="wkg" data-p="'+wkPl(WK[i])+'" aria-label="Przejdź do treningu"></button>':'')+'</div>'}).join("");
   gv("wkl").innerHTML=PL.map(function(p){return '<option value="'+esc(p.n)+'">'}).join("");
   gv("wk").querySelectorAll("input").forEach(function(inp){inp.onchange=function(){WK[+inp.dataset.i]=inp.value.trim();try{localStorage.setItem("fit_wk",JSON.stringify(WK))}catch(e){}wkRender()}});
   gv("wk").querySelectorAll(".wkg").forEach(function(b){b.onclick=function(){
