@@ -79,6 +79,12 @@ details[open]>summary{margin-bottom:6px}
 .nb{flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 2px}
 .nb b{display:block;font-size:18px}
 .nb span{font-size:12px;color:var(--mut)}
+/* --- przesuwanie palcem --- */
+body{overflow-x:hidden}
+@keyframes fromR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes fromL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+#v-train.fromR,#v-macro.fromR,#v-prof.fromR,#v-set.fromR{animation:fromR .3s cubic-bezier(.2,.8,.2,1)}
+#v-train.fromL,#v-macro.fromL,#v-prof.fromL,#v-set.fromL{animation:fromL .3s cubic-bezier(.2,.8,.2,1)}
 /* --- wygląd v2 --- */
 h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:6px 2px 16px}
 .card{border-radius:18px;padding:14px;margin-bottom:14px;border-color:transparent;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
@@ -281,6 +287,17 @@ function applyTh(){
 }
 [["a","auto"],["l","light"],["d","dark"]].forEach(function(x){gv("th-"+x[0]).onclick=function(){TH=x[1];try{localStorage.setItem("fit_th",TH)}catch(e){}applyTh()}});
 applyTh();
+var CUR="train",TO=["train","macro","prof","set"],sx=0,sy=0,st=0;
+document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=e.timeStamp},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(gv("ov").classList.contains("on"))return;
+  var tg=e.target;if(tg&&tg.closest&&tg.closest("input,select,textarea"))return;
+  var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(sx<24||sx>window.innerWidth-24)return;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||e.timeStamp-st>700)return;
+  var i=TO.indexOf(CUR)+(dx<0?1:-1);if(i<0||i>=TO.length)return;
+  tab(TO[i]);var v=gv("v-"+TO[i]);v.classList.add(dx<0?"fromR":"fromL");setTimeout(function(){v.classList.remove("fromR","fromL")},400);
+},{passive:true});
 var PM="all";
 try{var w0=localStorage.getItem("fit_w");if(w0)gv("kg").value=w0}catch(e){}
 gv("kg").onchange=function(){try{localStorage.setItem("fit_w",this.value)}catch(e){}};
@@ -292,7 +309,7 @@ function prof(){
 }
 gv("pa").onclick=function(){PM="all";prof()};
 gv("pm").onclick=function(){PM="m";prof()};
-function tab(n){["train","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac();if(n=="prof")prof()}
+function tab(n){CUR=n;["train","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac();if(n=="prof")prof()}
 ["train","macro","prof","set"].forEach(function(k){document.getElementById("t-"+k).onclick=function(){tab(k)}});
 tab("train");
 var MN=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
