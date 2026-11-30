@@ -423,15 +423,36 @@ function lookup(code){
     smsg("");show(off(d.product));
   }).catch(function(){smsg("Brak połączenia z bazą produktów.")});
 }
+function tfetch(u,ms){return Promise.race([fetch(u).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},ms||9000)})])}
+function sx(v){if(!v)return "";if(typeof v==="string")return v;if(Array.isArray(v))return v.join(", ");if(typeof v==="object")return v.pl||v.main||v.en||Object.keys(v).map(function(k){return v[k]}).filter(function(x){return typeof x==="string"})[0]||"";return String(v)}
+function norm(p){
+  var n=p.nutriments||{};
+  if(Array.isArray(n)){var o={};n.forEach(function(it){if(it&&it.name){var v=it["100g"]!==undefined?it["100g"]:it.value;o[it.name+"_100g"]=v}});n=o}
+  return {product_name:sx(p.product_name),brands:sx(p.brands),nutriments:n}
+}
 function search(q){
-  smsg("Szukam…");
-  fetch("https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments&search_terms="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){
-    PRL=(d.products||[]).filter(function(p){return p.product_name}).map(off);
-    if(!PRL.length){smsg("Nic nie znaleziono.");gv("plist").innerHTML="";return}
-    smsg("");
-    gv("plist").innerHTML=PRL.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
-    document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";show(PRL[+el.dataset.i])}});
-  }).catch(function(){smsg("Brak połączenia z bazą produktów.")});
+  smsg("Szukam w produktach z Polski…");gv("plist").innerHTML="";
+  var enc=encodeURIComponent,F="code,product_name,brands,nutriments";
+  var steps=[
+    ["Polska",function(){return tfetch("https://search.openfoodfacts.org/search?page_size=24&fields="+F+"&q="+enc(q+' countries_tags:"en:poland"')).then(function(d){return d.hits||[]})}],
+    ["cała baza",function(){return tfetch("https://search.openfoodfacts.org/search?page_size=24&fields="+F+"&q="+enc(q)).then(function(d){return d.hits||[]})}],
+    ["Polska (starsza wyszukiwarka)",function(){return tfetch("https://pl.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&fields="+F+"&search_terms="+enc(q)).then(function(d){return d.products||[]})}],
+    ["cała baza (starsza wyszukiwarka)",function(){return tfetch("https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&fields="+F+"&search_terms="+enc(q)).then(function(d){return d.products||[]})}]
+  ];
+  var i=0,errs=0;
+  function next(){
+    if(i>=steps.length){smsg(errs==steps.length?"Brak połączenia z bazą produktów. Spróbuj za chwilę.":"Nic nie znaleziono. Spróbuj prostszej nazwy (np. „kurczak”) albo dodaj produkt w Moich produktach.");return}
+    var st=steps[i++];
+    st[1]().then(function(list){
+      var seen={};
+      var r=list.map(norm).filter(function(p){return p.product_name}).map(off).filter(function(p){if(!(p.k||p.p||p.c||p.f))return false;var k=(p.name+"|"+p.brand).toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+      if(!r.length){next();return}
+      PRL=r;smsg("Wyniki: "+st[0]);
+      gv("plist").innerHTML=PRL.map(function(p,i){return '<div class="it pk" data-i="'+i+'" style="cursor:pointer"><span>'+esc(p.name)+'<br><span class="mut">'+esc(p.brand)+'</span></span><span class="mut">'+Math.round(p.k)+' kcal/100 g</span></div>'}).join("");
+      document.querySelectorAll(".pk").forEach(function(el){el.onclick=function(){gv("plist").innerHTML="";smsg("");show(PRL[+el.dataset.i])}});
+    }).catch(function(){errs++;next()});
+  }
+  next();
 }
 gv("sgo").onclick=function(){var q=gv("sq").value.trim();if(!q)return;if(/^\d{6,14}$/.test(q))lookup(q);else search(q)};
 gv("pg").oninput=pcalc;
@@ -442,7 +463,7 @@ gv("padd").onclick=function(){
   gv("prod").hidden=true;PR=null;gv("sq").value="";smsg("Dodano ✓");
 };
 var TH="auto";try{TH=localStorage.getItem("fit_th")||"auto"}catch(e){}
-var APPV="1.0.33";
+var APPV="1.0.34";
 var PLT=[
 ["Niebieski","#2563eb","#7c3aed","#16a34a",null,null],
 ["Zachód","#f97316","#dc2626","#0d9488",["#fff7ed","#ffffff","#2a1a10","#8a6a55","#f3dcc8"],["#1a120c","#261a12","#f7ece3","#b79a86","#3a2a1e"]],
