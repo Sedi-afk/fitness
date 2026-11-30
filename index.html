@@ -155,6 +155,25 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
 .exnav .cnt{font-size:12px;color:var(--mut);background:var(--bd);padding:3px 10px;border-radius:20px}
 .eqt{white-space:nowrap}
 .lnk{padding:11px 6px!important}
+/* --- moje treningi --- */
+.plus{width:32px;height:32px;padding:0!important;border-radius:50%!important;background:rgba(37,99,235,.12)!important;color:var(--ac)!important;font-size:20px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center}
+.plus.in{background:var(--ac)!important;color:#fff!important}
+#sh{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#sh.on{opacity:1;pointer-events:auto}
+#sh .sb{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#sh.on .sb{transform:none}
+.pli{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.pli .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex:none}
+.pli.on{border-color:var(--ac)}.pli.on .ck{background:var(--ac);border-color:var(--ac)}
+.pli span.c{margin-left:auto;color:var(--mut);font-size:12px}
+.plc details{border:1px solid var(--bd);border-radius:14px;padding:0 14px;margin-bottom:8px;background:var(--bg)}
+.plc summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 0;font-weight:600}
+.plc summary::-webkit-details-marker{display:none}
+.plc summary .c{margin-left:auto;color:var(--mut);font-weight:400;font-size:12px}
+.plc .pe{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd);font-size:14px}
+.plc .pe span{flex:1}
+.plc .pe button,.plc .pd{background:transparent!important;color:var(--mut)!important;padding:4px 8px!important}
+.plc .pd{color:#dc2626!important;font-size:13px;margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -214,7 +233,11 @@ details.ex summary{display:flex;justify-content:space-between;align-items:center
   <div class="card"><div class="nav" style="margin:0 0 12px"><b>Treningi</b>
     <div class="seg"><button id="pa" class="on">Zawsze</button><button id="pm">Ten miesiąc</button></div></div>
     <div id="tstat"></div></div>
+  <div class="card"><div class="nav" style="margin:0 0 10px"><b>Moje treningi</b></div>
+    <div class="row" style="margin-bottom:10px"><input id="pln" placeholder="Nazwa, np. Nogi / Poniedziałek" style="margin:0"><button id="pladd" style="flex:none">Dodaj</button></div>
+    <div id="plc" class="plc"></div></div>
 </div>
+<div id="sh"><div class="sb" id="shb"></div></div>
 <div id="v-set" hidden>
   <div class="card"><div class="nav" style="margin:0"><span>Motyw</span><div class="seg"><button id="th-a">Auto</button><button id="th-l">Jasny</button><button id="th-d">Ciemny</button></div></div></div>
   <div class="card">
@@ -347,9 +370,29 @@ function applyTh(){
 }
 [["a","auto"],["l","light"],["d","dark"]].forEach(function(x){gv("th-"+x[0]).onclick=function(){TH=x[1];try{localStorage.setItem("fit_th",TH)}catch(e){}applyTh()}});
 applyTh();
+var PL=[];try{PL=JSON.parse(localStorage.getItem("fit_pl")||"[]")}catch(e){}
+function plSave(){try{localStorage.setItem("fit_pl",JSON.stringify(PL))}catch(e){}}
+function inPl(n){return PL.some(function(p){return p.e.indexOf(n)>-1})}
+function shClose(){gv("sh").classList.remove("on")}
+gv("sh").onclick=function(e){if(e.target===this)shClose()};
+function shOpen(n){
+  var h='<div class="nav" style="margin:0 0 4px"><b>Dodaj do treningu</b><button class="g" id="shx">Gotowe</button></div><div class="mut" style="margin-bottom:12px;font-size:13px">'+esc(n)+'</div>';
+  h+=PL.length?PL.map(function(p,i){var on=p.e.indexOf(n)>-1;return '<button class="pli'+(on?' on':'')+'" data-i="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><b>'+esc(p.n)+'</b><span class="c">'+p.e.length+' ćw.</span></button>'}).join(""):'<div class="mut" style="margin-bottom:12px">Nie masz jeszcze żadnego treningu — utwórz pierwszy poniżej.</div>';
+  h+='<div class="row" style="margin-top:6px"><input id="shn" placeholder="Nowy trening, np. Nogi" style="margin:0"><button id="sha" style="flex:none">Utwórz</button></div>';
+  gv("shb").innerHTML=h;gv("sh").classList.add("on");
+  gv("shx").onclick=function(){shClose();exRender()};
+  document.querySelectorAll("#shb .pli").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.i],k=p.e.indexOf(n);if(k>-1)p.e.splice(k,1);else p.e.push(n);plSave();shOpen(n);plRender()}});
+  gv("sha").onclick=function(){var v=gv("shn").value.trim();if(!v)return;PL.push({n:v,e:[n]});plSave();shOpen(n);plRender()};
+}
+function plRender(){
+  var c=gv("plc");if(!c)return;
+  c.innerHTML=PL.length?PL.map(function(p,i){return '<details><summary><span>'+esc(p.n)+'</span><span class="c">'+p.e.length+' ćw.</span></summary>'+(p.e.length?p.e.map(function(n,j){return '<div class="pe"><span>'+esc(n)+'</span><button data-i="'+i+'" data-j="'+j+'" class="prm" aria-label="Usuń">✕</button></div>'}).join(""):'<div class="mut pe" style="font-size:13px">Pusto — dodaj ćwiczenia plusikiem w zakładce 📖 Ćwiczenia.</div>')+'<button class="pd" data-i="'+i+'">Usuń trening</button></details>'}).join(""):'<div class="mut" style="font-size:13px">Utwórz trening (np. „Nogi”) i dodawaj do niego ćwiczenia plusikiem w zakładce Ćwiczenia.</div>';
+  c.querySelectorAll(".prm").forEach(function(b){b.onclick=function(){PL[+b.dataset.i].e.splice(+b.dataset.j,1);plSave();plRender()}});
+  c.querySelectorAll(".pd").forEach(function(b){b.onclick=function(){if(confirm("Usunąć ten trening?")){PL.splice(+b.dataset.i,1);plSave();plRender()}}});
+}
 var EXG=null,GI={"Klatka":"🫁","Plecy":"🦍","Barki":"🏔️","Biceps":"💪","Triceps":"🔱","Przedramiona":"🤜","Brzuch":"🔥","Pośladki":"🍑","Uda przód":"🦵","Uda tył":"🦿","Łydki":"👟","Cardio":"🏃"};
 function nz(s){return String(s).toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,"")}
-function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div><div class="exm" data-en="'+esc(e[2])+'"></div>'+esc(e[4])+'<div class="row" style="margin-top:10px"><a class="lnk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e[2]+" exercise form")+'">▶ YouTube</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e[2]+" exercise gif")+'">🖼️ Gify</a></div><button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
+function exItem(e,i,showG){return '<details class="ex"><summary><span>'+esc(e[1])+'</span><span class="eqt">'+esc(e[3])+'</span><button class="plus'+(inPl(e[1])?' in':'')+'" data-n="'+esc(e[1])+'" aria-label="Dodaj do treningu">'+(inPl(e[1])?'✓':'+')+'</button></summary><div class="exd"><div class="mut" style="margin-bottom:6px">'+esc(e[2])+(showG?" · "+esc(e[0]):"")+'</div><div class="exm" data-en="'+esc(e[2])+'"></div>'+esc(e[4])+'<div class="row" style="margin-top:10px"><a class="lnk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e[2]+" exercise form")+'">▶ YouTube</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e[2]+" exercise gif")+'">🖼️ Gify</a></div><button class="g exuse" data-i="'+i+'" style="display:block;width:100%;margin-top:10px">➕ Użyj w treningu</button></div></details>'}
 function exRender(){
   var q=nz(gv("exq").value.trim()),h="";
   if(q){
@@ -364,6 +407,7 @@ function exRender(){
   gv("exbody").innerHTML=h;
   document.querySelectorAll(".gtile").forEach(function(b){b.onclick=function(){EXG=b.dataset.g;exRender();window.scrollTo(0,0)}});
   var bk=gv("exback");if(bk)bk.onclick=function(){EXG=null;exRender();window.scrollTo(0,0)};
+  document.querySelectorAll(".plus").forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();shOpen(b.dataset.n)}});
   document.querySelectorAll(".exuse").forEach(function(b){b.onclick=function(){
     var e=EX[+b.dataset.i];ed=-1;gv("add").textContent="Dodaj";
     gv("type").value="gym";gv("num").placeholder=ph.gym;gv("name").value=e[1];
@@ -427,6 +471,8 @@ function prof(){
   gv("tstat").innerHTML='<div style="text-align:center;margin-bottom:12px"><div style="font-size:44px;font-weight:700;line-height:1.1">'+(g+r)+'</div><div class="mut">treningów razem</div></div><div class="row"><div class="nb"><b>'+g+'</b><span>Siłownia</span></div><div class="nb"><b>'+r+'</b><span>Bieganie</span></div></div>'
 }
 gv("pa").onclick=function(){PM="all";prof()};
+gv("pladd").onclick=function(){var v=gv("pln").value.trim();if(!v)return;PL.push({n:v,e:[]});plSave();gv("pln").value="";plRender()};
+plRender();
 gv("pm").onclick=function(){PM="m";prof()};
 function tab(n){CUR=n;["train","ex","macro","prof","set"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==n;document.getElementById("t-"+k).classList.toggle("on",k===n)});document.getElementById("ttl").textContent=TT[n];window.scrollTo(0,0);if(n!="macro")stopScan();if(n=="macro")mac();if(n=="prof")prof();if(n=="ex")exRender()}
 ["train","ex","macro","prof","set"].forEach(function(k){document.getElementById("t-"+k).onclick=function(){tab(k)}});
